@@ -2,7 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"time"
@@ -63,7 +63,7 @@ func (a *application) countView(r *http.Request, id string, current int64) int64
 	total, err := a.fs.IncrementViews(id)
 	if err != nil {
 		a.metrics.storeErrors.inc("views")
-		log.Printf("count view %s: %v", id, err)
+		slog.Warn("count view", "video", id, "err", err)
 		return current
 	}
 	a.metrics.views.inc()

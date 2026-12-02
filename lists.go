@@ -7,7 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"sort"
@@ -164,7 +164,7 @@ func (a *application) grantedListIDs() map[string]string {
 	byPrefix := map[string]string{}
 	lists, err := a.fs.ListAccessLists()
 	if err != nil {
-		log.Printf("resolve list grants: %v", err)
+		slog.Warn("resolve list grants", "err", err)
 		return byPrefix
 	}
 	for _, l := range lists {
@@ -357,7 +357,7 @@ func (a *application) handleAdminCreateList(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "create access list", err)
 		return
 	}
-	log.Printf("admin %q created access list %q (%s)", currentUser(r).Username, name, id)
+	slog.Info("admin created access list", "admin", currentUser(r).Username, "list", id, "name", name)
 	a.audit(r, auditListCreate, id, name)
 	a.renderAdminLists(w, r, map[string]any{"NewListKey": raw, "NewListName": name, "NewListID": id})
 }
@@ -388,7 +388,7 @@ func (a *application) handleAdminRenameList(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "rename access list", err)
 		return
 	}
-	log.Printf("admin %q renamed access list %q to %q", currentUser(r).Username, id, name)
+	slog.Info("admin renamed access list", "admin", currentUser(r).Username, "list", id, "name", name)
 	a.audit(r, auditListRename, id, name)
 	adminRedirectNotice(w, r, "/admin/lists", "notice.listRenamed")
 }
@@ -425,7 +425,7 @@ func (a *application) handleAdminRotateList(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "rotate list key", err)
 		return
 	}
-	log.Printf("admin %q rotated key for access list %q (%s)", currentUser(r).Username, l.Name, id)
+	slog.Info("admin rotated access list key", "admin", currentUser(r).Username, "list", id, "name", l.Name)
 	a.audit(r, auditListRotate, id, l.Name)
 	a.renderAdminLists(w, r, map[string]any{"NewListKey": raw, "NewListName": l.Name, "NewListID": id})
 }
@@ -463,7 +463,7 @@ func (a *application) handleAdminDeleteList(w http.ResponseWriter, r *http.Reque
 		}
 		return
 	}
-	log.Printf("admin %q deleted access list %q", currentUser(r).Username, id)
+	slog.Info("admin deleted access list", "admin", currentUser(r).Username, "list", id)
 	a.audit(r, auditListDelete, id, "")
 	adminRedirectNotice(w, r, "/admin/lists", "notice.listDeleted")
 }

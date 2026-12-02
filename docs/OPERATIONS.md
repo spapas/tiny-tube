@@ -121,6 +121,19 @@ scrape time. Use `/readyz` for restart decisions and these series for trends.
 CPU/RSS and per-video series are not exported: the first needs OS-specific
 code, the second would grow without bound from user content.
 
+## Logs
+
+`LOG_FORMAT=json` writes one JSON object per line for a collector; `LOG_LEVEL`
+selects `debug`, `info`, `warn` or `error`. Each HTTP response carries an
+`X-Request-ID` header, and the matching access record repeats that ID with the
+method, path (without the query string), status, bytes and duration. Successful
+media-segment, asset and probe requests are omitted, so a single playback does
+not flood the log; errors and all other requests are recorded.
+
+Administrators can review directories left without metadata under
+`/admin/orphans`. Deletion is explicit and never touches recent entries (an
+hour for video directories, a day for upload staging).
+
 ## Linux systemd example
 
 Install the binary and use a dedicated service account. The unit stores

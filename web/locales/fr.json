@@ -1062,5 +1062,47 @@
   },
   "admin.noConversions": {
     "other": "Aucune vidéo dans cet état."
+  },
+  "admin.orphans": {
+    "other": "Fichiers orphelins"
+  },
+  "admin.orphansDescription": {
+    "other": "Dossiers du dossier vidéo qu'aucun enregistrement de métadonnées ne référence. Ils ne sont jamais servis. Les entrées récentes sont ignorées afin de protéger les envois en cours."
+  },
+  "admin.orphanName": {
+    "other": "Dossier"
+  },
+  "admin.orphanKind": {
+    "other": "Type"
+  },
+  "admin.orphanKind.video": {
+    "other": "Dossier vidéo"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Envoi incomplet"
+  },
+  "admin.orphanSize": {
+    "other": "Taille"
+  },
+  "admin.orphanModified": {
+    "other": "Modifié"
+  },
+  "admin.orphanDelete": {
+    "other": "Supprimer"
+  },
+  "admin.orphanRecent": {
+    "other": "Récent ou en cours d'utilisation"
+  },
+  "admin.noOrphans": {
+    "other": "Aucun dossier orphelin trouvé."
+  },
+  "confirm.deleteOrphan": {
+    "other": "Supprimer définitivement ce dossier et tout son contenu ?"
+  },
+  "error.orphanUnavailable": {
+    "other": "Le dossier est inconnu ou encore utilisé ; rechargez la page."
+  },
+  "notice.orphanDeleted": {
+    "other": "Dossier orphelin supprimé."
   }
 }

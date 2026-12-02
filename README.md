@@ -226,6 +226,8 @@ expansion or inline-comment support. `.env` is ignored by Git.
 | `BACKUP_INTERVAL_HOURS` | `24` | Hours between automatic backups, 1–168. The first backup runs a minute after startup. |
 | `BACKUP_KEEP` | `7` | Newest automatic backups retained, 1–100; older runs are pruned after each backup. |
 | `METRICS_ADDR` | unset | Optional `host:port` serving Prometheus text metrics (`GET /metrics`) on a separate listener; unset disables it. |
+| `LOG_FORMAT` | `text` | Log records as `text` or one JSON object per line (`json`). |
+| `LOG_LEVEL` | `info` | Minimum level: `debug`, `info`, `warn` or `error`. |
 | `TRANSCODE_WORKERS` | `1` | Maximum concurrent FFmpeg processes, between 1 and 16. Pending jobs remain on disk. |
 | `AUTH_REQUESTS_PER_MINUTE` | `60` | Protected-route requests per source IP per minute, checked before authentication; 1–3600. Excess requests return 429 with `Retry-After`. |
 | `UPLOAD_TIMEOUT_SECONDS` | `1800` | Total authenticated multipart read deadline; 1–86400 seconds. Stalled uploads return 408 and are cleaned up. |
@@ -272,6 +274,13 @@ exposition has no authentication and is absent from the public routes and the
 Nginx sample: bind it to loopback and scrape from there. Labels use route
 patterns, never URLs, so locked-list keys and video IDs cannot leak into your
 time series.
+
+Logs are text by default. `LOG_FORMAT=json` emits one JSON object per line and
+`LOG_LEVEL` filters records (`debug` also shows FFmpeg output). Every request
+receives an `X-Request-ID` response header, and its access record carries the
+same ID with method, path (never the query string), status, bytes and duration.
+Successful media-segment and probe requests are omitted so playback does not
+flood the log; failures are always recorded.
 
 ## Upload and playback
 
@@ -373,7 +382,8 @@ naturally, so Lesson 2 comes before Lesson 10. The library and API accept
    conversion from the watch page or generate HLS for an original-only video.
    Both actions reuse the existing upload. In `/admin`, the overview shows
    the conversion counts and available space for videos and any separately
-   configured SQLite directory.
+   configured SQLite directory; `/admin/conversions` shows active conversions
+   with a live percentage.
 
 ## HTTP API
 
@@ -414,7 +424,7 @@ requires the matching role.
 | `POST` | `/api/upload` | editor | Multipart fields `title` (required), `desc`, `category`, `file`, `access_list` (empty for public, otherwise a locked-list id). JSON clients get `201` with `id`, `title`, `status`, `original`, `access_list`, `watch_url`, `video_url`, `api_url`. Browsers get `303` to `/watch?id=`. |
 | `GET` | `/view_list?key=…` | none | HTML page with exactly one locked list's videos; grants an unlock cookie. Without `key`, shows everything the cookie already unlocked. Unknown keys return 404. |
 | `GET` | `/api/videos?q=&category=&page=1&page_size=50` | none | JSON fields `total`, `filtered`, `count`, `page`, `page_size`, `pages`, `q`, `category`, `sort`, and `items`, with the same filtering as the library page. Locked videos are excluded unless `?key=…`, an unlock cookie, or an editor/administrator credential is presented. `total` counts all visible videos; `filtered` counts matches; `count` counts this page's items. Use `sort=views` for view count or `sort=title` for title; the default is recency. |
-| `GET` | `/api/video?id=<id>` | none | JSON metadata for one video, including `status` (`queued`/`processing`/`ready`/`failed`), `access_list` and `views`. `404` when missing or locked without access. |
+| `GET` | `/api/video?id=<id>` | none | JSON metadata for one video, including `status` (`queued`/`processing`/`ready`/`failed`), `access_list` and `views`. While a conversion is active, `progress` reports the measured percentage (1–99); it is omitted until the first measurement. `404` when missing or locked without access. |
 | `POST` | `/api/edit` | editor | Form fields `id`, `title`, `desc`, `category`, `access_list`. JSON clients get `200` with `id`, `title`, `watch_url`, `api_url`. |
 | `POST` | `/api/transcode/retry` | editor | Form field `id`. Queues a failed or original-only video. JSON clients get `202` with `id`, `status`, and `watch_url`. Returns `409` for an ineligible video or missing original, or `503` when FFmpeg is unavailable. |
 | `POST` | `/api/subtitles/upload` | editor | Multipart fields `id`, `language`, `file`. Adds or replaces the track for that language. The file limit is 1 MiB and the request also respects `MAX_UPLOAD_BYTES`. JSON clients get `200` with `id` and the canonical `language`. |
@@ -511,6 +521,12 @@ user/session tables without losing rows.
 In FS mode, metadata is written to a temporary file, synced/closed, and replaced.
 Application reads and writes use in-process synchronization. Run **one server process per video
 directory**; shared storage across multiple instances is not supported.
+
+A crash can leave directories without metadata under `VIDEO_DIR`. Administrators
+can review and delete them at `/admin/orphans`. Only names this application creates
+(video IDs and `.staging-` directories) are listed, and recent entries are never
+deleted (an hour for video directories, a day for upload staging), so active
+uploads are protected.
 
 ## Optional Nginx deployment
 

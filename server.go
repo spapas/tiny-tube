@@ -8,13 +8,13 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"tiny-tube/store"
@@ -51,6 +51,11 @@ type conversionJob struct {
 	ctx    context.Context
 	cancel context.CancelFunc
 	done   chan struct{}
+
+	// Progress is ephemeral: it lives only while the job is active and is
+	// never written to metadata.
+	percent  atomic.Int32
+	duration atomic.Uint64 // math.Float64bits of the source duration in seconds
 }
 
 func newApplication(cfg config) (*application, error) {
@@ -112,7 +117,7 @@ func newApplication(cfg config) (*application, error) {
 			db.Close()
 			return nil, err
 		} else if count > 0 {
-			log.Printf("imported %d legacy metadata records", count)
+			slog.Info("imported legacy metadata records", "count", count)
 		}
 	default:
 		return nil, fmt.Errorf("STORE must be sqlite or fs")
@@ -125,11 +130,7 @@ func newApplication(cfg config) (*application, error) {
 		return nil, err
 	}
 	a.mediaServer = http.StripPrefix("/videos/", http.FileServer(http.FS(publicMediaFS{root: a.mediaRoot, privatePaths: func() []string { return privateMediaPaths(a.cfg.DBPath) }})))
-	a.runFFmpeg = func(ctx context.Context, bin string, args []string) error {
-		cmd := exec.CommandContext(ctx, bin, args...)
-		cmd.Stdout, cmd.Stderr = log.Writer(), log.Writer()
-		return cmd.Run()
-	}
+	a.runFFmpeg = execFFmpeg
 	if err = a.recoverJobs(); err != nil {
 		a.close()
 		return nil, err
@@ -171,12 +172,12 @@ func (a *application) routes() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		if err := checkWritable(a.videoDir); err != nil {
-			log.Printf("storage readiness: %v", err)
+			slog.Error("storage readiness", "err", err)
 			http.Error(w, "storage unavailable", http.StatusServiceUnavailable)
 			return
 		}
 		if err := store.CheckMetadata(a.fs); err != nil {
-			log.Printf("metadata readiness: %v", err)
+			slog.Error("metadata readiness", "err", err)
 			http.Error(w, "metadata unavailable", http.StatusServiceUnavailable)
 			return
 		}
@@ -214,6 +215,8 @@ func (a *application) routes() http.Handler {
 	mux.Handle("GET /admin/keys", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminKeys)))))
 	mux.Handle("GET /admin/audit", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminAudit)))))
 	mux.Handle("GET /admin/conversions", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminConversions)))))
+	mux.Handle("GET /admin/orphans", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminOrphans)))))
+	mux.Handle("POST /api/admin/orphans/delete", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminOrphansDelete)))))
 	mux.Handle("POST /api/admin/users/create", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminCreateUser)))))
 	mux.Handle("POST /api/admin/users/role", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminSetRole)))))
 	mux.Handle("POST /api/admin/users/active", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminSetActive)))))
@@ -238,24 +241,24 @@ func (a *application) routes() http.Handler {
 	mux.Handle("GET /api/video", a.withUser(http.HandlerFunc(a.handleAPIVideo)))
 	mux.HandleFunc("GET /videos/", a.serveVideo)
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(staticFiles()))))
-	return localizedHTTP(a.withMetrics(secureHTTP(mux)), a.cfg.DefaultLanguage)
+	return withRequestLog(localizedHTTP(a.withMetrics(secureHTTP(mux)), a.cfg.DefaultLanguage))
 }
 
 func render(w http.ResponseWriter, tmpl *template.Template, data any) {
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, data); err != nil {
-		log.Printf("render %s: %v", tmpl.Name(), err)
+		slog.Error("render template", "template", tmpl.Name(), "err", err)
 		http.Error(w, translate(w.Header().Get("Content-Language"), "error.render"), http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if _, err := w.Write(buf.Bytes()); err != nil {
-		log.Printf("write page: %v", err)
+		slog.Error("write page", "err", err)
 	}
 }
 
 func (a *application) serverError(w http.ResponseWriter, operation string, err error) {
-	log.Printf("%s: %v", operation, err)
+	slog.Error(operation, "err", err)
 	http.Error(w, translate(w.Header().Get("Content-Language"), "error.internal"), http.StatusInternalServerError)
 }
 
@@ -277,7 +280,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Del("Content-Language")
 	w.WriteHeader(code)
 	if err := json.NewEncoder(w).Encode(v); err != nil {
-		log.Printf("write JSON: %v", err)
+		slog.Error("write JSON", "err", err)
 	}
 }
 
@@ -291,7 +294,7 @@ func writeAPIError(w http.ResponseWriter, r *http.Request, code int, msg string)
 }
 
 func (a *application) apiServerError(w http.ResponseWriter, r *http.Request, operation string, err error) {
-	log.Printf("%s: %v", operation, err)
+	slog.Error(operation, "err", err)
 	writeAPIError(w, r, http.StatusInternalServerError, "error.internal")
 }
 
@@ -304,11 +307,30 @@ func (a *application) handleAPIVideos(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	items := make([]apiVideoMeta, len(p.Items))
+	for i, m := range p.Items {
+		items[i] = a.apiVideo(m)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"total": p.Total, "count": len(p.Items), "filtered": p.Matches,
 		"page": p.Page, "page_size": p.PageSize, "pages": max(1, (p.Matches+p.PageSize-1)/p.PageSize),
-		"q": r.URL.Query().Get("q"), "category": r.URL.Query().Get("category"), "sort": librarySort(r), "items": p.Items,
+		"q": r.URL.Query().Get("q"), "category": r.URL.Query().Get("category"), "sort": librarySort(r), "items": items,
 	})
+}
+
+// apiVideoMeta is persisted metadata plus the live conversion percentage.
+// Progress is only kept in memory, so it never reaches meta.json or SQLite.
+type apiVideoMeta struct {
+	store.Meta
+	Progress int `json:"progress,omitempty"`
+}
+
+func (a *application) apiVideo(m store.Meta) apiVideoMeta {
+	out := apiVideoMeta{Meta: m}
+	if m.Status == "processing" {
+		out.Progress = a.conversionProgress(m.ID)
+	}
+	return out
 }
 
 // GET /api/video?id= — JSON metadata for one video. Locked videos answer
@@ -327,7 +349,7 @@ func (a *application) handleAPIVideo(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 		return
 	}
-	writeJSON(w, http.StatusOK, m)
+	writeJSON(w, http.StatusOK, a.apiVideo(m))
 }
 
 func (a *application) handleList(w http.ResponseWriter, r *http.Request) {
@@ -354,6 +376,9 @@ func (a *application) handleWatch(w http.ResponseWriter, r *http.Request) {
 	}
 	m.Views = a.countView(r, m.ID, m.Views)
 	data := map[string]any{"Page": "watch", "Title": m.Title, "Video": m}
+	if m.Status == "processing" {
+		data["Progress"] = a.conversionProgress(m.ID)
+	}
 	data["CanRetryTranscode"] = a.ffmpegBin != "" && canQueueTranscode(m)
 	if m.HLS != "" {
 		thumbs := filepath.ToSlash(filepath.Join(filepath.Dir(filepath.FromSlash(m.HLS)), "thumbnails.vtt"))
@@ -368,13 +393,13 @@ func (a *application) handleWatch(w http.ResponseWriter, r *http.Request) {
 	}
 	if u := currentUser(r); u != nil && u.CanEdit() {
 		if history, err := a.fs.ViewHistory(m.ID, 14); err != nil {
-			log.Printf("view history %s: %v", m.ID, err)
+			slog.Warn("view history", "video", m.ID, "err", err)
 		} else {
 			data["ViewStats"] = fillStatDays(history, 14)
 		}
 	}
 	if tracks, err := a.subtitleTracks(m.ID); err != nil {
-		log.Printf("read subtitles for %s: %v", m.ID, err)
+		slog.Warn("read subtitles", "video", m.ID, "err", err)
 	} else {
 		data["Subtitles"] = tracks
 	}

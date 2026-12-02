@@ -6,7 +6,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sort"
@@ -55,7 +55,7 @@ func (a *application) startBackupScheduler(ctx context.Context) {
 				wait = ticker.C
 			}
 			if err := a.runBackup(ctx); err != nil {
-				log.Printf("automatic backup: %v", err)
+				slog.Error("automatic backup", "err", err)
 			}
 		}
 	}()
@@ -109,7 +109,7 @@ func (a *application) runBackup(ctx context.Context) error {
 	}
 	a.setBackupStatus(time.Now().UTC().Format(time.RFC3339Nano), "")
 	a.metrics.backupLastSuccess.set(float64(time.Now().Unix()))
-	log.Printf("automatic backup completed: %s", dest)
+	slog.Info("automatic backup completed", "dir", dest)
 	return nil
 }
 

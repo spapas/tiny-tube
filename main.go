@@ -3,7 +3,8 @@ package main
 import (
 	"context"
 	"errors"
-	"log"
+	"fmt"
+	"log/slog"
 	"mime"
 	"net"
 	"net/http"
@@ -22,24 +23,31 @@ func init() {
 }
 
 func main() {
-	if err := requirePatchedGo(runtime.Version()); err != nil {
-		log.Fatal(err)
-	}
 	loadDotEnv(".env")
+	if err := setupLogging(os.Stderr, os.Getenv("LOG_FORMAT"), os.Getenv("LOG_LEVEL")); err != nil {
+		fmt.Fprintln(os.Stderr, "logging:", err)
+		os.Exit(1)
+	}
+	if err := requirePatchedGo(runtime.Version()); err != nil {
+		slog.Error("unsupported Go toolchain", "err", err)
+		os.Exit(1)
+	}
 	cfg, err := loadConfig()
 	if err != nil {
-		log.Fatal(err)
+		slog.Error("invalid configuration", "err", err)
+		os.Exit(1)
 	}
 	if os.Getenv("UPLOAD_USER") != "" || os.Getenv("UPLOAD_PASS") != "" {
-		log.Printf("UPLOAD_USER/UPLOAD_PASS are obsolete; login uses ADMIN_USER/ADMIN_PASS and managed users")
+		slog.Warn("UPLOAD_USER/UPLOAD_PASS are obsolete; login uses ADMIN_USER/ADMIN_PASS and managed users")
 	}
 	a, err := newApplication(cfg)
 	if err != nil {
-		log.Fatal(err)
+		slog.Error("start application", "err", err)
+		os.Exit(1)
 	}
 	defer func() {
 		if err := a.close(); err != nil {
-			log.Printf("close metadata: %v", err)
+			slog.Error("close metadata", "err", err)
 		}
 	}()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -52,13 +60,14 @@ func main() {
 		// Bind before serving so a bad METRICS_ADDR fails startup.
 		ln, err := net.Listen("tcp", a.cfg.MetricsAddr)
 		if err != nil {
-			log.Fatalf("METRICS_ADDR: %v", err)
+			slog.Error("bind metrics listener", "addr", a.cfg.MetricsAddr, "err", err)
+			os.Exit(1)
 		}
 		a.startMetricsRefresh(ctx)
 		go func() {
-			log.Printf("metrics on http://%s%s", ln.Addr(), metricsPath)
+			slog.Info("metrics listener started", "addr", ln.Addr().String(), "path", metricsPath)
 			if err := metrics.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-				log.Printf("metrics server: %v", err)
+				slog.Error("metrics server", "err", err)
 			}
 		}()
 	}
@@ -72,16 +81,17 @@ func main() {
 			_ = metrics.Shutdown(shutdownCtx)
 		}
 		if err := server.Shutdown(shutdownCtx); err != nil {
-			log.Printf("HTTP shutdown: %v", err)
+			slog.Error("HTTP shutdown", "err", err)
 			server.Close()
 		}
 	}()
-	log.Printf("Tiny Tube on %s VIDEO_DIR=%s ffmpeg=%q", cfg.address(), a.videoDir, a.ffmpegBin)
+	slog.Info("Tiny Tube started", "addr", cfg.address(), "video_dir", a.videoDir, "ffmpeg", a.ffmpegBin, "version", appVersion)
 	err = server.ListenAndServe()
 	stop()
 	<-shutdownDone
 	a.workers.Wait()
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
-		log.Fatal(err)
+		slog.Error("HTTP server", "err", err)
+		os.Exit(1)
 	}
 }

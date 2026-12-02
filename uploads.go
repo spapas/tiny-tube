@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -256,7 +256,7 @@ func (a *application) handleUploadComplete(w http.ResponseWriter, r *http.Reques
 	defer func() {
 		if r.MultipartForm != nil {
 			if err := r.MultipartForm.RemoveAll(); err != nil {
-				log.Printf("multipart cleanup: %v", err)
+				slog.Warn("multipart cleanup", "err", err)
 			}
 		}
 	}()
@@ -311,7 +311,7 @@ func (a *application) finishUpload(w http.ResponseWriter, r *http.Request, title
 		// dir is exclusively created by reserveUploadDir under our configured root.
 		if !keep {
 			if err := os.RemoveAll(dir); err != nil {
-				log.Printf("incomplete upload cleanup %s: %v", id, err)
+				slog.Warn("incomplete upload cleanup", "upload", id, "err", err)
 			}
 		}
 	}()
@@ -373,9 +373,9 @@ func pruneStaleUploads(root string) {
 		}
 		if time.Since(info.ModTime()) > maxStagingAge {
 			if err := os.RemoveAll(filepath.Join(root, e.Name())); err != nil {
-				log.Printf("stale upload cleanup %s: %v", e.Name(), err)
+				slog.Warn("stale upload cleanup", "dir", e.Name(), "err", err)
 			} else {
-				log.Printf("removed stale upload %s", e.Name())
+				slog.Info("removed stale upload", "dir", e.Name())
 			}
 		}
 	}

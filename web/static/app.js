@@ -43,6 +43,7 @@
     const messages = {
       '/api/admin/users/delete': t('confirm.deleteUser'),
       '/api/admin/lists/delete': t('confirm.deleteList'),
+      '/api/admin/orphans/delete': t('confirm.deleteOrphan'),
       '/api/subtitles/delete': t('confirm.deleteSubtitle')
     };
     const path = new URL(form.action, window.location.href).pathname;

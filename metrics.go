@@ -15,7 +15,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"runtime"
 	"sort"
@@ -337,7 +337,7 @@ func (a *application) writeMetrics(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", metricsContentType)
 	w.Header().Set("Cache-Control", "no-store")
 	if err := a.metrics.write(w); err != nil {
-		log.Printf("write metrics: %v", err)
+		slog.Error("write metrics", "err", err)
 	}
 }
 
@@ -386,7 +386,7 @@ func (a *application) startMetricsRefresh(ctx context.Context) {
 
 func (a *application) refreshStorageMetrics() {
 	if used, err := dirUsage(a.videoDir); err != nil {
-		log.Printf("measure storage for metrics: %v", err)
+		slog.Warn("measure storage for metrics", "err", err)
 	} else {
 		a.metrics.storageBytes.set(float64(used))
 	}
@@ -396,7 +396,7 @@ func (a *application) refreshStorageMetrics() {
 	items, err := a.fs.List("")
 	if err != nil {
 		a.metrics.storeErrors.inc("list")
-		log.Printf("list videos for metrics: %v", err)
+		slog.Warn("list videos for metrics", "err", err)
 		return
 	}
 	counts := map[string]int{}

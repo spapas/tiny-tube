@@ -1,5 +1,30 @@
 # Project review and fixes — 2026-10-14
 
+## Conversion progress, orphan cleanup and structured logs — 2026-12-01
+
+Active conversions expose a monotonic percentage parsed from FFmpeg's
+`-progress` output and its reported source duration; no FFprobe dependency is
+added. The value is in-memory only, shown on the watch page and
+`/admin/conversions`, and returned by `/api/video` while `status` is
+`processing`.
+
+`/admin/orphans` compares `VIDEO_DIR` directory names with metadata records,
+lists only app-created names (video IDs and `.staging-*`), and deletes a
+confirmed entry only after a fresh scan. Recent entries stay undeletable (an
+hour for video directories, a day for upload staging) so interrupted uploads
+are not destroyed.
+
+Logging uses `log/slog` with `LOG_FORMAT=json|text` and `LOG_LEVEL`. Every
+request gets an `X-Request-ID` response header and one access record carrying
+the same ID, the path without its query string, status, bytes and duration.
+Successful media-segment, asset and probe requests are omitted; failures are
+logged.
+
+Verification on Windows/amd64 with Go 1.27.4: `go test ./...`, `go vet ./...`,
+`go build ./...`, scoped `gofmt`, the Node UI suite and a JSON-log smoke run
+(request ID header, probe suppression, no query strings) pass. The real FFmpeg
+integration test runs with the new `-progress` argument.
+
 ## Windows subtitle publication — 2026-11-14
 
 If the rooted rename returns an invalid handle, Windows publishes the staged
@@ -245,8 +270,8 @@ claim. The README documents the current behavior and compatibility changes.
   The vendored bytes were verified identical on jsDelivr and unpkg.
 - Editors can retry failed jobs manually. Pending jobs resume at startup.
   Abrupt process termination can leave staging/output directories or uploads
-  without metadata; there is no general orphan cleanup. Authenticated deletion
-  removes known videos, not arbitrary orphan directories.
+  without metadata; administrators review and delete such directories at
+  `/admin/orphans` (entries younger than an hour are never offered).
 - FFmpeg cancellation targets the resolved executable. Prefer the real executable
   over a shell/launcher wrapper that may spawn independent child processes.
 - All public media and metadata are public. Locked lists hide grouped videos

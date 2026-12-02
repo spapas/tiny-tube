@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -330,7 +330,7 @@ func (a *application) upsertLDAPUser(found ldapUser) (store.User, error) {
 
 func (a *application) touchLogin(u store.User) {
 	if err := a.fs.TouchUserLogin(u.Username, time.Now()); err != nil {
-		log.Printf("record login for %q: %v", u.Username, err)
+		slog.Warn("record login", "user", u.Username, "err", err)
 	}
 }
 
@@ -375,7 +375,7 @@ func (a *application) handleLogin(w http.ResponseWriter, r *http.Request) {
 			a.apiServerError(w, r, "login", err)
 			return
 		}
-		log.Printf("failed login for %q", username)
+		slog.Warn("failed login", "user", username)
 		a.renderPage(w, r, loginTmpl, map[string]any{
 			"Page": "login", "Title": "auth.login",
 			"Next": r.PostForm.Get("next"), "Error": "auth.invalidCredentials",
@@ -386,7 +386,7 @@ func (a *application) handleLogin(w http.ResponseWriter, r *http.Request) {
 		a.apiServerError(w, r, "login session", err)
 		return
 	}
-	log.Printf("login succeeded for %q (%s)", u.Username, u.AuthSource)
+	slog.Info("login succeeded", "user", u.Username, "source", u.AuthSource)
 	a.auditAs(u.Username, auditLogin, "", string(u.AuthSource))
 	http.Redirect(w, r, localRedirectTarget(r.PostForm.Get("next")), http.StatusSeeOther)
 }
@@ -464,6 +464,6 @@ func (a *application) ensureAdmin() error {
 	}); err != nil {
 		return err
 	}
-	log.Printf("created initial administrator %q", username)
+	slog.Info("created initial administrator", "user", username)
 	return nil
 }

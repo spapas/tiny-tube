@@ -1062,5 +1062,47 @@
   },
   "admin.noConversions": {
     "other": "Ningún vídeo en este estado."
+  },
+  "admin.orphans": {
+    "other": "Archivos huérfanos"
+  },
+  "admin.orphansDescription": {
+    "other": "Directorios dentro de la carpeta de vídeos a los que no hace referencia ningún registro de metadatos. Nunca se sirven. Las entradas recientes se omiten para proteger las subidas en curso."
+  },
+  "admin.orphanName": {
+    "other": "Directorio"
+  },
+  "admin.orphanKind": {
+    "other": "Tipo"
+  },
+  "admin.orphanKind.video": {
+    "other": "Directorio de vídeo"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Subida incompleta"
+  },
+  "admin.orphanSize": {
+    "other": "Tamaño"
+  },
+  "admin.orphanModified": {
+    "other": "Modificado"
+  },
+  "admin.orphanDelete": {
+    "other": "Eliminar"
+  },
+  "admin.orphanRecent": {
+    "other": "Reciente o en uso"
+  },
+  "admin.noOrphans": {
+    "other": "No se encontraron directorios huérfanos."
+  },
+  "confirm.deleteOrphan": {
+    "other": "¿Eliminar definitivamente este directorio y todo su contenido?"
+  },
+  "error.orphanUnavailable": {
+    "other": "El directorio es desconocido o sigue en uso; recarga la página."
+  },
+  "notice.orphanDeleted": {
+    "other": "Directorio huérfano eliminado."
   }
 }

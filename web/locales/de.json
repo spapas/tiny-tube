@@ -1062,5 +1062,47 @@
   },
   "admin.noConversions": {
     "other": "Keine Videos in diesem Status."
+  },
+  "admin.orphans": {
+    "other": "Verwaiste Dateien"
+  },
+  "admin.orphansDescription": {
+    "other": "Verzeichnisse im Videoordner, auf die kein Metadatensatz verweist. Sie werden nie ausgeliefert. Noch junge Einträge werden zum Schutz laufender Uploads übersprungen."
+  },
+  "admin.orphanName": {
+    "other": "Verzeichnis"
+  },
+  "admin.orphanKind": {
+    "other": "Art"
+  },
+  "admin.orphanKind.video": {
+    "other": "Video-Verzeichnis"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Unvollständiger Upload"
+  },
+  "admin.orphanSize": {
+    "other": "Größe"
+  },
+  "admin.orphanModified": {
+    "other": "Geändert"
+  },
+  "admin.orphanDelete": {
+    "other": "Löschen"
+  },
+  "admin.orphanRecent": {
+    "other": "Neu oder in Verwendung"
+  },
+  "admin.noOrphans": {
+    "other": "Keine verwaisten Verzeichnisse gefunden."
+  },
+  "confirm.deleteOrphan": {
+    "other": "Dieses Verzeichnis mit allen Inhalten endgültig löschen?"
+  },
+  "error.orphanUnavailable": {
+    "other": "Das Verzeichnis ist unbekannt oder noch in Verwendung; laden Sie die Seite neu."
+  },
+  "notice.orphanDeleted": {
+    "other": "Verwaistes Verzeichnis gelöscht."
   }
 }

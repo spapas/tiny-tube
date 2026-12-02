@@ -1,7 +1,7 @@
 package main
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -106,6 +106,12 @@ func (a *application) handleAdminAudit(w http.ResponseWriter, r *http.Request) {
 	a.renderPage(w, r, adminAuditTmpl, data)
 }
 
+// conversionRow adds the live in-memory percentage to a persisted record.
+type conversionRow struct {
+	store.Meta
+	Progress int
+}
+
 func (a *application) handleAdminConversions(w http.ResponseWriter, r *http.Request) {
 	data, err := a.adminData(r, "conversions")
 	if err != nil {
@@ -123,15 +129,22 @@ func (a *application) handleAdminConversions(w http.ResponseWriter, r *http.Requ
 	if len(videos) > maxConversionRows {
 		videos = videos[:maxConversionRows]
 	}
-	var queued, processing, failed []store.Meta
+	var queued, processing, failed []conversionRow
 	for _, m := range videos {
+		if m.Status != "queued" && m.Status != "processing" && m.Status != "failed" {
+			continue
+		}
+		row := conversionRow{Meta: m}
+		if m.Status == "processing" {
+			row.Progress = a.conversionProgress(m.ID)
+		}
 		switch m.Status {
 		case "queued":
-			queued = append(queued, m)
+			queued = append(queued, row)
 		case "processing":
-			processing = append(processing, m)
+			processing = append(processing, row)
 		case "failed":
-			failed = append(failed, m)
+			failed = append(failed, row)
 		}
 	}
 	data["QueuedVideos"] = queued
@@ -216,7 +229,7 @@ func (a *application) handleAdminCreateUser(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "create user", err)
 		return
 	}
-	log.Printf("admin %q created user %q (%s)", currentUser(r).Username, username, role)
+	slog.Info("admin created user", "admin", currentUser(r).Username, "user", username, "role", role)
 	a.audit(r, auditUserCreate, username, role)
 	adminRedirectNotice(w, r, "/admin/users", "notice.userCreated")
 }
@@ -260,7 +273,7 @@ func (a *application) handleAdminSetRole(w http.ResponseWriter, r *http.Request)
 		a.apiServerError(w, r, "update role", err)
 		return
 	}
-	log.Printf("admin %q set %q role to %s", me, username, role)
+	slog.Info("admin set role", "admin", me, "user", username, "role", role)
 	a.audit(r, auditUserRole, username, role)
 	adminRedirectNotice(w, r, "/admin/users", "notice.roleUpdated")
 }
@@ -304,7 +317,7 @@ func (a *application) handleAdminSetActive(w http.ResponseWriter, r *http.Reques
 	if !active {
 		_ = a.fs.DeleteUserSessions(username)
 	}
-	log.Printf("admin %q set %q active=%v", me, username, active)
+	slog.Info("admin changed activity", "admin", me, "user", username, "active", active)
 	state := "inactive"
 	if active {
 		state = "active"
@@ -348,7 +361,7 @@ func (a *application) handleAdminSetPassword(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	_ = a.fs.DeleteUserSessions(username)
-	log.Printf("admin %q reset password for %q", currentUser(r).Username, username)
+	slog.Info("admin reset password", "admin", currentUser(r).Username, "user", username)
 	a.audit(r, auditUserPassword, username, "")
 	adminRedirectNotice(w, r, "/admin/users", "notice.passwordReset")
 }
@@ -388,7 +401,7 @@ func (a *application) handleAdminDeleteUser(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "delete user", err)
 		return
 	}
-	log.Printf("admin %q deleted user %q", me, username)
+	slog.Info("admin deleted user", "admin", me, "user", username)
 	a.audit(r, auditUserDelete, username, "")
 	adminRedirectNotice(w, r, "/admin/users", "notice.userDeleted")
 }

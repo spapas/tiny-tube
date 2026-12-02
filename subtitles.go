@@ -6,7 +6,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -114,7 +114,7 @@ func (a *application) handleSubtitleUpload(w http.ResponseWriter, r *http.Reques
 	if r.MultipartForm != nil {
 		defer func() {
 			if err := r.MultipartForm.RemoveAll(); err != nil {
-				log.Printf("subtitle multipart cleanup: %v", err)
+				slog.Warn("subtitle multipart cleanup", "err", err)
 			}
 		}()
 	}

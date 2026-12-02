@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -50,7 +50,7 @@ func (a *application) handleUpload(w http.ResponseWriter, r *http.Request) {
 	defer func() {
 		if r.MultipartForm != nil {
 			if err := r.MultipartForm.RemoveAll(); err != nil {
-				log.Printf("multipart cleanup: %v", err)
+				slog.Warn("multipart cleanup", "err", err)
 			}
 		}
 	}()

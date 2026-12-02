@@ -1,7 +1,7 @@
 package main
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -34,6 +34,7 @@ const (
 	auditPlaylistRename = "playlist.rename"
 	auditPlaylistDelete = "playlist.delete"
 	auditPlaylistItems  = "playlist.items"
+	auditOrphanDelete   = "orphan.delete"
 )
 
 // audit records an operator action under the current request user. Audit
@@ -54,7 +55,7 @@ func (a *application) auditAs(actor, action, target, detail string) {
 		Target: target,
 		Detail: truncateAuditDetail(detail),
 	}); err != nil {
-		log.Printf("audit %s %s: %v", action, target, err)
+		slog.Warn("append audit entry", "action", action, "target", target, "err", err)
 	}
 }
 

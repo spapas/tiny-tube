@@ -1060,5 +1060,47 @@
   },
   "admin.noConversions": {
     "other": "此状态下暂无视频。"
+  },
+  "admin.orphans": {
+    "other": "孤立文件"
+  },
+  "admin.orphansDescription": {
+    "other": "视频文件夹中没有元数据记录引用的目录。它们永远不会被提供。较新的条目会被跳过，以保护正在进行的上传。"
+  },
+  "admin.orphanName": {
+    "other": "目录"
+  },
+  "admin.orphanKind": {
+    "other": "类型"
+  },
+  "admin.orphanKind.video": {
+    "other": "视频目录"
+  },
+  "admin.orphanKind.staging": {
+    "other": "未完成的上传"
+  },
+  "admin.orphanSize": {
+    "other": "大小"
+  },
+  "admin.orphanModified": {
+    "other": "修改时间"
+  },
+  "admin.orphanDelete": {
+    "other": "删除"
+  },
+  "admin.orphanRecent": {
+    "other": "最近或正在使用"
+  },
+  "admin.noOrphans": {
+    "other": "未找到孤立目录。"
+  },
+  "confirm.deleteOrphan": {
+    "other": "永久删除此目录及其所有内容？"
+  },
+  "error.orphanUnavailable": {
+    "other": "该目录未知或仍在使用；请刷新页面。"
+  },
+  "notice.orphanDeleted": {
+    "other": "已删除孤立目录。"
   }
 }

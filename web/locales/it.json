@@ -1062,5 +1062,47 @@
   },
   "admin.noConversions": {
     "other": "Nessun video in questo stato."
+  },
+  "admin.orphans": {
+    "other": "File orfani"
+  },
+  "admin.orphansDescription": {
+    "other": "Cartelle nella cartella video a cui non fa riferimento alcun record di metadati. Non vengono mai servite. Le voci recenti vengono saltate per proteggere i caricamenti in corso."
+  },
+  "admin.orphanName": {
+    "other": "Cartella"
+  },
+  "admin.orphanKind": {
+    "other": "Tipo"
+  },
+  "admin.orphanKind.video": {
+    "other": "Cartella video"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Caricamento incompleto"
+  },
+  "admin.orphanSize": {
+    "other": "Dimensione"
+  },
+  "admin.orphanModified": {
+    "other": "Modificato"
+  },
+  "admin.orphanDelete": {
+    "other": "Elimina"
+  },
+  "admin.orphanRecent": {
+    "other": "Recente o in uso"
+  },
+  "admin.noOrphans": {
+    "other": "Nessuna cartella orfana trovata."
+  },
+  "confirm.deleteOrphan": {
+    "other": "Eliminare definitivamente questa cartella e tutto il suo contenuto?"
+  },
+  "error.orphanUnavailable": {
+    "other": "La cartella è sconosciuta o ancora in uso; ricarica la pagina."
+  },
+  "notice.orphanDeleted": {
+    "other": "Cartella orfana eliminata."
   }
 }

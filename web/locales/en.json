@@ -1063,5 +1063,47 @@
   },
   "admin.noConversions": {
     "other": "No videos in this state."
+  },
+  "admin.orphans": {
+    "other": "Orphaned files"
+  },
+  "admin.orphansDescription": {
+    "other": "Directories under the video folder that no metadata record references. They are never served. Recent entries are skipped to protect uploads still in progress."
+  },
+  "admin.orphanName": {
+    "other": "Directory"
+  },
+  "admin.orphanKind": {
+    "other": "Kind"
+  },
+  "admin.orphanKind.video": {
+    "other": "Video directory"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Incomplete upload"
+  },
+  "admin.orphanSize": {
+    "other": "Size"
+  },
+  "admin.orphanModified": {
+    "other": "Modified"
+  },
+  "admin.orphanDelete": {
+    "other": "Delete"
+  },
+  "admin.orphanRecent": {
+    "other": "Recent or in use"
+  },
+  "admin.noOrphans": {
+    "other": "No orphaned directories found."
+  },
+  "confirm.deleteOrphan": {
+    "other": "Permanently delete this directory and everything in it?"
+  },
+  "error.orphanUnavailable": {
+    "other": "The directory is unknown or still in use; reload the page."
+  },
+  "notice.orphanDeleted": {
+    "other": "Orphan directory deleted."
   }
 }

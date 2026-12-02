@@ -2,7 +2,7 @@ package main
 
 import (
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -222,7 +222,7 @@ func (a *application) handleDelete(w http.ResponseWriter, r *http.Request) {
 			if m, err := a.fs.Get(id); err == nil && m.Status == "processing" {
 				m.Status = "queued"
 				if err := a.putMeta(m); err != nil {
-					log.Printf("restore canceled job %s: %v", id, err)
+					slog.Warn("restore canceled job", "video", id, "err", err)
 				}
 			}
 		}

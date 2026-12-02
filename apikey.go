@@ -2,7 +2,7 @@ package main
 
 import (
 	"crypto/subtle"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -51,7 +51,7 @@ func (a *application) validateAPIKey(r *http.Request) *store.User {
 	now := time.Now()
 	if last, err := time.Parse(time.RFC3339Nano, k.LastUsedAt); err != nil || now.Sub(last) >= apiKeyTouchInterval {
 		if err := a.fs.TouchAPIKey(prefix, now); err != nil {
-			log.Printf("touch API key %q: %v", prefix, err)
+			slog.Warn("touch API key", "prefix", prefix, "err", err)
 		}
 	}
 	return &u
@@ -86,7 +86,7 @@ func (a *application) handleAdminCreateKey(w http.ResponseWriter, r *http.Reques
 		a.apiServerError(w, r, "create key", err)
 		return
 	}
-	log.Printf("admin %q created API key %q for %q", currentUser(r).Username, prefix, username)
+	slog.Info("admin created API key", "admin", currentUser(r).Username, "prefix", prefix, "user", username)
 	a.audit(r, auditAPIKeyCreate, prefix, username+"/"+name)
 	// Render (not redirect): the plaintext key must not land in URLs or logs.
 	a.renderAdmin(w, r, map[string]any{"NewAPIKey": raw, "NewAPIKeyUser": username})
@@ -111,7 +111,7 @@ func (a *application) handleAdminRevokeKey(w http.ResponseWriter, r *http.Reques
 		a.apiServerError(w, r, "revoke key", err)
 		return
 	}
-	log.Printf("admin %q revoked API key %q", currentUser(r).Username, prefix)
+	slog.Info("admin revoked API key", "admin", currentUser(r).Username, "prefix", prefix)
 	a.audit(r, auditAPIKeyRevoke, prefix, "")
 	adminRedirectNotice(w, r, "/admin/keys", "notice.keyRevoked")
 }

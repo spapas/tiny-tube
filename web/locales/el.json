@@ -1063,5 +1063,47 @@
   },
   "admin.noConversions": {
     "other": "Κανένα βίντεο σε αυτή την κατάσταση."
+  },
+  "admin.orphans": {
+    "other": "Ορφανά αρχεία"
+  },
+  "admin.orphansDescription": {
+    "other": "Κατάλογοι στον φάκελο βίντεο χωρίς εγγραφή μεταδεδομένων. Δεν σερβίρονται ποτέ. Όσοι είναι πρόσφατοι παραλείπονται για να προστατευτούν μεταφορτώσεις σε εξέλιξη."
+  },
+  "admin.orphanName": {
+    "other": "Κατάλογος"
+  },
+  "admin.orphanKind": {
+    "other": "Είδος"
+  },
+  "admin.orphanKind.video": {
+    "other": "Κατάλογος βίντεο"
+  },
+  "admin.orphanKind.staging": {
+    "other": "Ημιτελής μεταφόρτωση"
+  },
+  "admin.orphanSize": {
+    "other": "Μέγεθος"
+  },
+  "admin.orphanModified": {
+    "other": "Τροποποιήθηκε"
+  },
+  "admin.orphanDelete": {
+    "other": "Διαγραφή"
+  },
+  "admin.orphanRecent": {
+    "other": "Πρόσφατο ή σε χρήση"
+  },
+  "admin.noOrphans": {
+    "other": "Δεν βρέθηκαν ορφανοί κατάλογοι."
+  },
+  "confirm.deleteOrphan": {
+    "other": "Οριστική διαγραφή αυτού του καταλόγου και όλων των περιεχομένων του;"
+  },
+  "error.orphanUnavailable": {
+    "other": "Ο κατάλογος είναι άγνωστος ή ακόμα σε χρήση. Ανανεώστε τη σελίδα."
+  },
+  "notice.orphanDeleted": {
+    "other": "Ο ορφανός κατάλογος διαγράφηκε."
   }
 }

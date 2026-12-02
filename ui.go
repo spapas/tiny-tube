@@ -93,6 +93,7 @@ var (
 	adminListsTmpl        = pageTemplates.Lookup("admin-lists")
 	adminAuditTmpl        = pageTemplates.Lookup("admin-audit")
 	adminConversionsTmpl  = pageTemplates.Lookup("admin-conversions")
+	adminOrphansTmpl      = pageTemplates.Lookup("admin-orphans")
 	adminPlaylistsTmpl    = pageTemplates.Lookup("admin-playlists")
 	adminPlaylistEditTmpl = pageTemplates.Lookup("admin-playlist-edit")
 	playlistTmpl          = pageTemplates.Lookup("playlist")

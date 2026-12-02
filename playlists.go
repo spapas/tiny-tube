@@ -2,7 +2,7 @@ package main
 
 import (
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -91,7 +91,7 @@ func (a *application) handleAdminCreatePlaylist(w http.ResponseWriter, r *http.R
 		a.apiServerError(w, r, "create playlist", err)
 		return
 	}
-	log.Printf("admin %q created playlist %q (%s)", currentUser(r).Username, name, id)
+	slog.Info("admin created playlist", "admin", currentUser(r).Username, "playlist", id, "name", name)
 	a.audit(r, auditPlaylistCreate, id, name)
 	http.Redirect(w, r, "/admin/playlists/edit?id="+id, http.StatusSeeOther)
 }
@@ -122,7 +122,7 @@ func (a *application) handleAdminRenamePlaylist(w http.ResponseWriter, r *http.R
 		a.apiServerError(w, r, "rename playlist", err)
 		return
 	}
-	log.Printf("admin %q renamed playlist %q to %q", currentUser(r).Username, id, name)
+	slog.Info("admin renamed playlist", "admin", currentUser(r).Username, "playlist", id, "name", name)
 	a.audit(r, auditPlaylistRename, id, name)
 	adminRedirectNotice(w, r, "/admin/playlists/edit?id="+id, "notice.playlistUpdated")
 }
@@ -146,7 +146,7 @@ func (a *application) handleAdminDeletePlaylist(w http.ResponseWriter, r *http.R
 		}
 		return
 	}
-	log.Printf("admin %q deleted playlist %q", currentUser(r).Username, id)
+	slog.Info("admin deleted playlist", "admin", currentUser(r).Username, "playlist", id)
 	a.audit(r, auditPlaylistDelete, id, "")
 	adminRedirectNotice(w, r, "/admin/playlists", "notice.playlistUpdated")
 }
@@ -199,7 +199,7 @@ func (a *application) handlePlaylistAddItem(w http.ResponseWriter, r *http.Reque
 		a.apiServerError(w, r, "add playlist item", err)
 		return
 	}
-	log.Printf("admin %q added video %q to playlist %q", currentUser(r).Username, videoID, id)
+	slog.Info("admin added playlist item", "admin", currentUser(r).Username, "playlist", id, "video", videoID)
 	a.audit(r, auditPlaylistItems, id, "add:"+videoID)
 	adminRedirectNotice(w, r, "/admin/playlists/edit?id="+id, "notice.playlistUpdated")
 }
@@ -236,7 +236,7 @@ func (a *application) handlePlaylistRemoveItem(w http.ResponseWriter, r *http.Re
 		a.apiServerError(w, r, "remove playlist item", err)
 		return
 	}
-	log.Printf("admin %q removed video %q from playlist %q", currentUser(r).Username, videoID, id)
+	slog.Info("admin removed playlist item", "admin", currentUser(r).Username, "playlist", id, "video", videoID)
 	a.audit(r, auditPlaylistItems, id, "remove:"+videoID)
 	adminRedirectNotice(w, r, "/admin/playlists/edit?id="+id, "notice.playlistUpdated")
 }

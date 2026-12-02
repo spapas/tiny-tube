@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Operations
+
+- Conversion progress: active jobs report a live percentage in
+  `/admin/conversions`, the watch page and `/api/video` (`progress`).
+- `/admin/orphans` lists directories without metadata and deletes confirmed
+  entries older than an hour; recent uploads are protected.
+- Structured logs: `LOG_FORMAT=json|text`, `LOG_LEVEL`, and an `X-Request-ID`
+  header with a matching access record that never includes the query string.
+
 ## v2.2.0
 
 ### Operations

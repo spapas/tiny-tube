@@ -1,17 +1,21 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"io"
+	"log/slog"
 	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"tiny-tube/store"
 )
@@ -128,7 +132,7 @@ func (a *application) startWorkers(ctx context.Context) {
 				for ctx.Err() == nil {
 					m, found, err := a.claimJob(ctx)
 					if err != nil {
-						log.Printf("claim conversion: %v", err)
+						slog.Error("claim conversion", "err", err)
 						break
 					}
 					if !found {
@@ -169,10 +173,182 @@ func (a *application) claimJob(ctx context.Context) (store.Meta, bool, error) {
 			return m, false, err
 		}
 		jobCtx, cancel := context.WithTimeout(ctx, time.Duration(a.cfg.TranscodeTimeoutSeconds)*time.Second)
-		a.activeJobs[m.ID] = &conversionJob{ctx: jobCtx, cancel: cancel, done: make(chan struct{})}
+		job := &conversionJob{cancel: cancel, done: make(chan struct{})}
+		jobCtx = context.WithValue(jobCtx, progressKey{}, job)
+		job.ctx = jobCtx
+		a.activeJobs[m.ID] = job
 		return m, true, nil
 	}
 	return store.Meta{}, false, nil
+}
+
+// progressKey carries the active conversion job into the FFmpeg runner. Test
+// doubles replace the runner entirely, so they simply ignore it.
+type progressKey struct{}
+
+// hlsProgressCeiling reserves the rest of the bar for the poster, storyboard
+// and publication steps that follow the HLS encode.
+const hlsProgressCeiling = 90
+
+func progressJob(ctx context.Context) *conversionJob {
+	job, _ := ctx.Value(progressKey{}).(*conversionJob)
+	return job
+}
+
+// setJobProgress records a phase percentage; progress never moves backwards.
+func setJobProgress(ctx context.Context, percent int) {
+	if job := progressJob(ctx); job != nil {
+		job.setPercent(percent)
+	}
+}
+
+func (j *conversionJob) setDuration(seconds float64) {
+	if seconds < 0 {
+		return
+	}
+	j.duration.Store(math.Float64bits(seconds))
+}
+
+func (j *conversionJob) setPercent(percent int) {
+	if percent < 0 {
+		percent = 0
+	}
+	if percent > 99 {
+		percent = 99
+	}
+	for {
+		current := j.percent.Load()
+		if int32(percent) <= current {
+			return
+		}
+		if j.percent.CompareAndSwap(current, int32(percent)) {
+			return
+		}
+	}
+}
+
+// reportOutTime converts FFmpeg's encoded timestamp into a percentage of the
+// HLS encode. Reports from concurrent output streams settle on the largest.
+func (j *conversionJob) reportOutTime(seconds float64) {
+	duration := math.Float64frombits(j.duration.Load())
+	if duration <= 0 || seconds < 0 {
+		return
+	}
+	j.setPercent(int(math.Round(seconds / duration * hlsProgressCeiling)))
+}
+
+// conversionProgress returns the live percentage for an active conversion.
+func (a *application) conversionProgress(id string) int {
+	a.claimMu.Lock()
+	defer a.claimMu.Unlock()
+	if job := a.activeJobs[id]; job != nil {
+		return int(job.percent.Load())
+	}
+	return 0
+}
+
+// execFFmpeg runs FFmpeg. The HLS pass asks for machine-readable progress on
+// stdout and the source duration on stderr, so the admin pages and JSON API
+// can show a percentage without another FFprobe dependency.
+func execFFmpeg(ctx context.Context, bin string, args []string) error {
+	cmd := exec.CommandContext(ctx, bin, args...)
+	job := progressJob(ctx)
+	if job == nil || !slices.Contains(args, "-progress") {
+		cmd.Stdout = ffmpegLogWriter{}
+		cmd.Stderr = ffmpegLogWriter{}
+		return cmd.Run()
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		return err
+	}
+	if err = cmd.Start(); err != nil {
+		return err
+	}
+	var readers sync.WaitGroup
+	readers.Add(2)
+	go func() {
+		defer readers.Done()
+		scanFFmpegProgress(stdout, job)
+	}()
+	go func() {
+		defer readers.Done()
+		scanFFmpegStderr(stderr, job)
+	}()
+	// Both pipes must drain before Wait closes them.
+	readers.Wait()
+	return cmd.Wait()
+}
+
+// ffmpegLogWriter forwards FFmpeg output as debug records for non-progress runs.
+type ffmpegLogWriter struct{}
+
+func (ffmpegLogWriter) Write(p []byte) (int, error) {
+	if line := strings.TrimSpace(string(p)); line != "" {
+		slog.Debug("ffmpeg", "output", line)
+	}
+	return len(p), nil
+}
+
+func scanFFmpegStderr(r io.Reader, job *conversionJob) {
+	scanner := bufio.NewScanner(r)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		if seconds, ok := parseFFmpegDuration(line); ok {
+			job.setDuration(seconds)
+		}
+		slog.Debug("ffmpeg", "output", line)
+	}
+}
+
+func scanFFmpegProgress(r io.Reader, job *conversionJob) {
+	scanner := bufio.NewScanner(r)
+	for scanner.Scan() {
+		if seconds, ok := parseFFmpegOutTime(scanner.Text()); ok {
+			job.reportOutTime(seconds)
+		}
+	}
+}
+
+// parseFFmpegDuration reads the "Duration: HH:MM:SS.cc" banner line.
+func parseFFmpegDuration(line string) (float64, bool) {
+	_, rest, ok := strings.Cut(line, "Duration: ")
+	if !ok {
+		return 0, false
+	}
+	clock, _, _ := strings.Cut(strings.TrimSpace(rest), ",")
+	return parseClock(clock)
+}
+
+// parseFFmpegOutTime reads one "-progress" record ("out_time=HH:MM:SS.ffffff").
+func parseFFmpegOutTime(line string) (float64, bool) {
+	value, ok := strings.CutPrefix(strings.TrimSpace(line), "out_time=")
+	if !ok {
+		return 0, false
+	}
+	return parseClock(strings.TrimSpace(value))
+}
+
+func parseClock(value string) (float64, bool) {
+	parts := strings.Split(value, ":")
+	if len(parts) != 3 {
+		return 0, false
+	}
+	hours, errHour := strconv.Atoi(parts[0])
+	minutes, errMinute := strconv.Atoi(parts[1])
+	seconds, errSecond := strconv.ParseFloat(parts[2], 64)
+	if errHour != nil || errMinute != nil || errSecond != nil ||
+		hours < 0 || minutes < 0 || seconds < 0 {
+		return 0, false
+	}
+	return float64(hours)*3600 + float64(minutes)*60 + seconds, true
 }
 
 func (a *application) transcode(ctx context.Context, m store.Meta) {
@@ -196,7 +372,7 @@ func (a *application) transcode(ctx context.Context, m store.Meta) {
 	// Conversion only owns playback/status fields. Preserve edits made while running.
 	current, getErr := a.fs.Get(m.ID)
 	if getErr != nil {
-		log.Printf("read conversion status %s: %v", m.ID, getErr)
+		slog.Error("read conversion status", "video", m.ID, "err", getErr)
 		a.metrics.transcodes.inc("failed")
 		if hls != "" {
 			a.removePublishedHLS(m.ID, hls)
@@ -211,7 +387,7 @@ func (a *application) transcode(ctx context.Context, m store.Meta) {
 	case ctx.Err() != nil:
 		m.Status = "queued" // graceful shutdown; persisted work resumes next startup
 	case err != nil:
-		log.Printf("ffmpeg failed for %s: %v", m.ID, err)
+		slog.Error("conversion failed", "video", m.ID, "err", err)
 		m.Status, m.Error = "failed", "HLS conversion failed. Check the server log; original playback is still available."
 	default:
 		m.Status, m.HLS = "ready", hls
@@ -222,7 +398,7 @@ func (a *application) transcode(ctx context.Context, m store.Meta) {
 	}
 	a.metrics.transcodes.inc(transcodeOutcome(m.Status))
 	if putErr := a.putMeta(m); putErr != nil {
-		log.Printf("save conversion status %s: %v", m.ID, putErr)
+		slog.Error("save conversion status", "video", m.ID, "err", putErr)
 		if hls != "" {
 			a.removePublishedHLS(m.ID, hls)
 		}
@@ -245,7 +421,7 @@ func (a *application) removePublishedHLS(id, hls string) {
 	// hls comes from transcodeToHLS, which allocated this output under this ID.
 	dir := filepath.Join(a.videoDir, id, filepath.Dir(filepath.FromSlash(hls)))
 	if err := os.RemoveAll(dir); err != nil {
-		log.Printf("unpublished HLS cleanup %s: %v", id, err)
+		slog.Warn("unpublished HLS cleanup", "video", id, "err", err)
 	}
 }
 
@@ -261,6 +437,7 @@ func (a *application) transcodeToHLS(ctx context.Context, m store.Meta) (string,
 	// Faststart the original in place so direct downloads seek immediately.
 	// Failures are non-fatal: the original stays playable as uploaded.
 	a.faststartOriginal(ctx, outDir, m.Original, format)
+	setJobProgress(ctx, 2)
 	tmp, err := os.MkdirTemp(outDir, ".hls-")
 	if err != nil {
 		return "", err
@@ -268,11 +445,11 @@ func (a *application) transcodeToHLS(ctx context.Context, m store.Meta) (string,
 	// Only our newly allocated staging directory is removed here.
 	defer func() {
 		if err := os.RemoveAll(tmp); err != nil {
-			log.Printf("HLS staging cleanup: %v", err)
+			slog.Warn("HLS staging cleanup", "err", err)
 		}
 	}()
 	args := []string{
-		"-nostdin", "-y", "-protocol_whitelist", "file", "-f", format, "-i", filepath.Join(outDir, m.Original),
+		"-nostdin", "-y", "-progress", "pipe:1", "-nostats", "-protocol_whitelist", "file", "-f", format, "-i", filepath.Join(outDir, m.Original),
 	}
 	for _, r := range hlsRenditions {
 		if err := os.MkdirAll(filepath.Join(tmp, r.name), 0o755); err != nil {
@@ -294,16 +471,19 @@ func (a *application) transcodeToHLS(ctx context.Context, m store.Meta) (string,
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
+	setJobProgress(ctx, hlsProgressCeiling)
 	if err := writeHLSMaster(tmp); err != nil {
 		return "", err
 	}
 	// Posters share the bounded conversion worker; a missing frame is non-fatal.
 	a.extractPoster(ctx, filepath.Join(outDir, m.Original), filepath.Join(tmp, "poster.jpg"))
+	setJobProgress(ctx, 93)
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
 	// Seek previews share the worker too; missing storyboards are non-fatal.
 	a.extractThumbnails(ctx, filepath.Join(outDir, m.Original), tmp)
+	setJobProgress(ctx, 96)
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
@@ -311,6 +491,7 @@ func (a *application) transcodeToHLS(ctx context.Context, m store.Meta) (string,
 	if err = os.Rename(tmp, filepath.Join(outDir, published)); err != nil {
 		return "", err
 	}
+	setJobProgress(ctx, 99)
 	return published + "/master.m3u8", nil
 }
 
@@ -392,20 +573,20 @@ func (a *application) faststartOriginal(ctx context.Context, outDir, original, f
 	src := filepath.Join(outDir, original)
 	tmp, err := os.CreateTemp(outDir, ".faststart-*.mp4")
 	if err != nil {
-		log.Printf("faststart staging %s: %v", original, err)
+		slog.Warn("faststart staging", "original", original, "err", err)
 		return
 	}
 	name := tmp.Name()
 	tmp.Close()
 	defer func() {
 		if err := os.Remove(name); err != nil && !os.IsNotExist(err) {
-			log.Printf("faststart cleanup: %v", err)
+			slog.Warn("faststart cleanup", "err", err)
 		}
 	}()
 	args := []string{"-nostdin", "-y", "-protocol_whitelist", "file", "-f", format, "-i", src,
 		"-c", "copy", "-movflags", "faststart", name}
 	if err := a.runFFmpeg(ctx, a.ffmpegBin, args); err != nil {
-		log.Printf("faststart %s: %v", original, err)
+		slog.Warn("faststart", "original", original, "err", err)
 		return
 	}
 	if ctx.Err() != nil {
@@ -414,12 +595,12 @@ func (a *application) faststartOriginal(ctx context.Context, outDir, original, f
 	info, err := os.Stat(name)
 	if err != nil || info.Size() == 0 {
 		if err != nil {
-			log.Printf("faststart %s: %v", original, err)
+			slog.Warn("faststart", "original", original, "err", err)
 		}
 		return
 	}
 	if err := os.Rename(name, src); err != nil {
-		log.Printf("faststart publish %s: %v", original, err)
+		slog.Warn("faststart publish", "original", original, "err", err)
 	}
 }
 
@@ -443,9 +624,9 @@ func (a *application) extractPoster(ctx context.Context, src, dst string) {
 		}
 	}
 	if err := os.Remove(dst); err != nil && !os.IsNotExist(err) {
-		log.Printf("poster cleanup: %v", err)
+		slog.Warn("poster cleanup", "err", err)
 	}
-	log.Printf("poster unavailable for %s", src)
+	slog.Warn("poster unavailable", "source", src)
 }
 
 // extractThumbnails builds seek-preview storyboard sheets (10x10 tiles of
@@ -462,7 +643,7 @@ func (a *application) extractThumbnails(ctx context.Context, src, tmp string) {
 	}
 	duration, err := playlistDuration(filepath.Join(tmp, "480p", "index.m3u8"))
 	if err != nil || duration <= 0 {
-		log.Printf("storyboard duration %s: %v", src, err)
+		slog.Warn("storyboard duration", "source", src, "err", err)
 		return
 	}
 	thumbs := int(math.Ceil(duration / 10))
@@ -473,7 +654,7 @@ func (a *application) extractThumbnails(ctx context.Context, src, tmp string) {
 		"-vf", "fps=1/10,scale=160:90:force_original_aspect_ratio=decrease,pad=160:90:(ow-iw)/2:(oh-ih)/2,tile=10x10",
 		"-q:v", "4", filepath.Join(tmp, "sprite-%d.jpg")}
 	if err := a.runFFmpeg(ctx, a.ffmpegBin, args); err != nil {
-		log.Printf("storyboard %s: %v", src, err)
+		slog.Warn("storyboard", "source", src, "err", err)
 		return
 	}
 	if ctx.Err() != nil {
@@ -481,7 +662,7 @@ func (a *application) extractThumbnails(ctx context.Context, src, tmp string) {
 	}
 	sheets, err := filepath.Glob(filepath.Join(tmp, "sprite-*.jpg"))
 	if err != nil || len(sheets) == 0 {
-		log.Printf("storyboard unavailable for %s", src)
+		slog.Warn("storyboard unavailable", "source", src)
 		return
 	}
 	if max := len(sheets) * 100; thumbs > max {
@@ -495,7 +676,7 @@ func (a *application) extractThumbnails(ctx context.Context, src, tmp string) {
 			i/100+1, (i%100)%10*160, (i%100)/10*90)
 	}
 	if err := os.WriteFile(filepath.Join(tmp, "thumbnails.vtt"), []byte(vtt.String()), 0o644); err != nil {
-		log.Printf("storyboard index %s: %v", src, err)
+		slog.Warn("storyboard index", "source", src, "err", err)
 	}
 }
 

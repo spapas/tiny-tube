@@ -40,6 +40,7 @@
   <a class="filter-chip{{if eq .AdminSection "lists"}} is-selected{{end}}" href="/admin/lists"{{if eq .AdminSection "lists"}} aria-current="true"{{end}}>{{t "admin.lockedLists"}}</a>
   <a class="filter-chip{{if eq .AdminSection "playlists"}} is-selected{{end}}" href="/admin/playlists"{{if eq .AdminSection "playlists"}} aria-current="true"{{end}}>{{t "admin.playlists"}}</a>
   <a class="filter-chip{{if eq .AdminSection "conversions"}} is-selected{{end}}" href="/admin/conversions"{{if eq .AdminSection "conversions"}} aria-current="true"{{end}}>{{t "admin.conversions"}}</a>
+  <a class="filter-chip{{if eq .AdminSection "orphans"}} is-selected{{end}}" href="/admin/orphans"{{if eq .AdminSection "orphans"}} aria-current="true"{{end}}>{{t "admin.orphans"}}</a>
 </nav>
 </div>
 {{end}}
@@ -366,6 +367,36 @@
 {{template "footer" .}}
 </body></html>{{end}}
 
+{{define "admin-orphans"}}<!doctype html>
+<html lang="{{.Lang}}" data-theme="light"><head>{{template "head" .}}</head><body>
+{{template "header" .}}
+<main id="main" class="container">
+  <div class="page-heading"><span class="eyebrow muted">{{t "admin.title"}}</span><h1>{{t "admin.orphans"}}</h1><p>{{t "admin.orphansDescription"}}</p></div>
+  {{template "admin-nav" .}}
+  {{if .Error}}<p class="notice notice-warning" role="alert">{{.Error}}</p>{{end}}
+  {{if .Notice}}<p class="notice notice-info" role="status">{{.Notice}}</p>{{end}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{t "admin.orphanName"}}</th><th>{{t "admin.orphanKind"}}</th><th>{{t "admin.orphanSize"}}</th><th>{{t "admin.orphanModified"}}</th><th>{{t "common.actions"}}</th></tr></thead>
+    <tbody>
+    {{range .Orphans}}
+      <tr>
+        <td><code>{{.Name}}</code></td>
+        <td>{{t (printf "admin.orphanKind.%s" .Kind)}}</td>
+        <td>{{formatBytes .Size}}</td>
+        <td>{{formatDate .Modified}} {{formatTime .Modified}}</td>
+        <td>
+          {{if .Deletable}}<form method="POST" action="/api/admin/orphans/delete" data-delete-video><input type="hidden" name="name" value="{{.Name}}"><button class="button button-quiet" type="submit">{{t "admin.orphanDelete"}}</button></form>{{else}}<span class="field-hint">{{t "admin.orphanRecent"}}</span>{{end}}
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="5">{{t "admin.noOrphans"}}</td></tr>
+    {{end}}
+    </tbody>
+  </table></div>
+</main>
+{{template "footer" .}}
+</body></html>{{end}}
+
 {{define "conversion-table"}}
 <section aria-labelledby="conv-{{.Title}}">
   <h2 id="conv-{{.Title}}">{{statusLabel .Title}}</h2>
@@ -375,7 +406,7 @@
     {{range .Items}}
       <tr>
         <td><a href="/watch?id={{.ID}}">{{.Title}}</a><br><span class="field-hint"><code>{{.ID}}</code></span></td>
-        <td><span class="status-badge status-{{statusClass .Status}}"><span></span>{{statusLabel .Status}}</span></td>
+        <td><span class="status-badge status-{{statusClass .Status}}"><span></span>{{statusLabel .Status}}</span>{{if .Progress}} <span class="field-hint">{{.Progress}}%</span>{{end}}</td>
         <td>{{if .Error}}{{.Error}}{{else}}—{{end}}</td>
         <td>
           {{if eq .Status "failed"}}<form method="POST" action="/api/transcode/retry"><input type="hidden" name="id" value="{{.ID}}"><button class="button button-quiet" type="submit">{{t "player.retryTranscode"}}</button></form>{{end}}
