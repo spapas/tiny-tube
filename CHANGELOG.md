@@ -1,15 +1,18 @@
 # Changelog
 
-## Unreleased
+## v2.3.0
 
 ### Operations
 
 - Conversion progress: active jobs report a live percentage in
   `/admin/conversions`, the watch page and `/api/video` (`progress`).
 - `/admin/orphans` lists directories without metadata and deletes confirmed
-  entries older than an hour; recent uploads are protected.
+  entries older than an hour (a day for upload staging); recent uploads are
+  protected.
 - Structured logs: `LOG_FORMAT=json|text`, `LOG_LEVEL`, and an `X-Request-ID`
   header with a matching access record that never includes the query string.
+
+[Changes since v2.2.0](https://github.com/spapas/tiny-tube/compare/v2.2.0...v2.3.0)
 
 ## v2.2.0
 
