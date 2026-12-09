@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.4.1
+
+- Publish the Docker image to GHCR on version tags
+  (`ghcr.io/spapas/tiny-tube`, amd64/arm64, tagged `x.y.z`, `x.y`,
+  `x`, `latest`).
+
+[Changes since v2.4.0](https://github.com/spapas/tiny-tube/compare/v2.4.0...v2.4.1)
+
 ## v2.4.0
 
 ### Operations

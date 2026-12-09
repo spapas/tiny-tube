@@ -9,12 +9,26 @@ FFmpeg installed, so HLS conversion and posters work without extra
 setup. Metadata stays in SQLite under `VIDEO_DIR`; video files stay on
 disk. Run one container per video directory.
 
+## Published image
+
+Version tags also publish `ghcr.io/spapas/tiny-tube` for
+`linux/amd64` and `linux/arm64`, tagged `x.y.z`, `x.y`, `x` and
+`latest`. To run the published image instead of building locally,
+replace the Compose `build: .` service with:
+
+```yaml
+services:
+  tiny-tube:
+    image: ghcr.io/spapas/tiny-tube:2
+```
+
+then `docker compose up -d` as below.
+
 ## Run with Compose
 
 1. Copy `.env.example` to `.env` and set `ADMIN_PASS` (12+ characters,
    not `changeme`). Keep `.env` private.
 2. Start:
-
 ```sh
 docker compose up --build -d
 curl --fail http://127.0.0.1:8081/readyz
