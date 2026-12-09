@@ -49,8 +49,10 @@ jobs:
           for file in web/static/*.js; do node --check "$file"; done
       - name: Validate Docker build
         run: |
+          sed 's/^ADMIN_PASS=$/ADMIN_PASS=ci-validation-dummy-pass/' .env.example > .env
           docker build -t tiny-tube:ci .
           docker compose config
+          rm -f .env
 
   test:
     name: Go tests (${{ matrix.name }})

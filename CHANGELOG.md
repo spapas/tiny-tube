@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.4.2
+
+- Fix the CI Docker validation step, which failed on a missing `.env`
+  for `docker compose config`. No application changes.
+
+[Changes since v2.4.1](https://github.com/spapas/tiny-tube/compare/v2.4.1...v2.4.2)
+
 ## v2.4.1
 
 - Publish the Docker image to GHCR on version tags
