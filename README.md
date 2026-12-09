@@ -560,6 +560,13 @@ not a complete deployment configuration:
 Capacity has not been measured. Validate the edited configuration with `nginx -t`
 on the deployment machine, then check a real authenticated upload and playback.
 
+## Optional Docker deployment
+
+For containers, see [docs/DOCKER.md](docs/DOCKER.md). It builds the same
+single binary with FFmpeg on Debian slim and stores data in a named
+volume. The systemd, Nginx and release-archive paths keep working;
+Docker is an alternative, not a replacement.
+
 ## Development
 
 ### Run and build from source

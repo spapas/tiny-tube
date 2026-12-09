@@ -1,0 +1,17 @@
+services:
+  tiny-tube:
+    build: .
+    image: tiny-tube:latest
+    ports:
+      - "127.0.0.1:8081:8081"
+    env_file:
+      - .env
+    environment:
+      ADDR: "0.0.0.0:8081"
+      VIDEO_DIR: "/data"
+    volumes:
+      - tiny-tube-data:/data
+    restart: unless-stopped
+
+volumes:
+  tiny-tube-data:

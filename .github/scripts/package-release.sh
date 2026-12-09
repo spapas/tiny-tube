@@ -24,8 +24,8 @@ go version -m "$stage/tiny-tube$suffix"
 go version -m "$stage/tiny-tube-cli$suffix"
 
 # Explicit allowlist: never package local .env files, databases or user uploads.
-cp README.md CHANGELOG.md LICENSE .env.example nginx.sample.conf "$stage/"
-cp docs/REVIEW.md docs/SECURITY.md docs/PROJECT-REVIEW-2026-10-24.md docs/I18N.md "$stage/docs/"
+cp README.md CHANGELOG.md LICENSE .env.example nginx.sample.conf Dockerfile docker-compose.yml "$stage/"
+cp docs/REVIEW.md docs/SECURITY.md docs/PROJECT-REVIEW-2026-10-24.md docs/I18N.md docs/DOCKER.md "$stage/docs/"
 cp docs/OPERATIONS.md "$stage/docs/"
 if [[ "$GOOS" == linux ]]; then cp tiny-tube.service "$stage/"; fi
 cp docs/screenshots/library.jpg docs/screenshots/watch.jpg docs/screenshots/upload.jpg "$stage/docs/screenshots/"

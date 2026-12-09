@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.4.0
+
+### Operations
+
+- Optional Docker deployment: multi-stage image with the single binary
+  plus FFmpeg, Compose service with a named volume, and `docs/DOCKER.md`.
+  Systemd, Nginx and release archives keep working unchanged.
+
+[Changes since v2.3.1](https://github.com/spapas/tiny-tube/compare/v2.3.1...v2.4.0)
+
 ## v2.3.1
 
 ### Security

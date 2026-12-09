@@ -1,0 +1,15 @@
+.git/
+dist/
+tmp/
+videos/*
+!videos/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+.env
+.env.local
+tiny-tube.exe
+tiny-tube
