@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.3.1
+
+### Security
+
+- Local passwords need 12+ characters and must not contain the username or a
+  common password; `ADMIN_PASS` seeding and admin create/reset enforce it.
+  Existing hashes are not revalidated.
+- Startup warns when `COOKIE_SECURE` is false on a non-loopback listener.
+- `BACKUP_DIR` inside `VIDEO_DIR` is rejected; a nested backup would copy itself.
+- The Nginx sample limits login/admin requests per client, because Go sees only
+  the proxy address. The example unit adds a privilege/device/syscall sandbox.
+
+[Changes since v2.3.0](https://github.com/spapas/tiny-tube/compare/v2.3.0...v2.3.1)
+
 ## v2.3.0
 
 ### Operations
