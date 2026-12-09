@@ -129,11 +129,16 @@ Stored malicious HTML and SQL strings are tested as data with both stores.
   quota. Arbitrary local writers are outside the application's trust boundary.
 - Go rate limiting sees the actual socket peer. Behind a proxy, users share that
   peer's bucket: tune the aggregate setting and enforce client limits at the trusted
-  edge. Forwarding headers do not grant bypasses. Limits are per process.
+  edge. Forwarding headers do not grant bypasses. Limits are per process. The
+  Nginx sample applies per-client login/admin limits because proxied clients share
+  one bucket.
 - Public originals and metadata remain public. Locked-list videos require a list
   key, unlock cookie or editor/administrator credential on every surface. Share
   capability links over a safe channel. There is no per-person private-video mode,
-  storage quota or automatic backup.
+  storage quota or automatic backup. To make the whole site private, gate it at
+  the trusted edge.
+- Local passwords need 12+ characters and must not contain the username or a common
+  password; bcrypt stops at 72 bytes. Existing hashes are not re-validated.
 - Run one process per storage directory. Abrupt termination can leave orphan files;
   no general orphan recovery is included. Filesystem/database failures during
   deletion can leave an incomplete deletion and require operator attention.

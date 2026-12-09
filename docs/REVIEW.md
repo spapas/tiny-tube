@@ -1,5 +1,31 @@
 # Project review and fixes — 2026-10-14
 
+## Password policy and service sandbox — 2026-12-09
+
+Local passwords now need at least 12 characters, must not contain the username
+and must not be a common password; bcrypt's 72-byte limit is enforced too. The
+rule applies to `ADMIN_PASS` seeding and to administrator create/reset, never to
+stored hashes, so existing accounts keep working. Failures return
+`error.weakPassword` (translated in every catalog). No self-service change exists,
+so there is no separate path to cover.
+
+The example systemd unit adds privilege and resource sandboxing for the server and
+the FFmpeg processes it spawns: no capabilities, `PrivateDevices`, read-only system
+paths, a restricted address-family and syscall set, and `SystemCallFilter=@system-service`.
+Resource caps stay commented until an operator sizes them for the host.
+`systemd-analyze verify` and a real conversion on the target Linux host are still
+required; none of this was executable on Windows.
+
+## Public-exposure guards — 2026-12-08
+
+Startup warns when `COOKIE_SECURE` is false on a non-loopback listener, so the
+session cookie is not left without `Secure` on a network deployment. `BACKUP_DIR`
+inside `VIDEO_DIR` is rejected because a nested backup would copy itself into
+every later run. The Nginx sample now applies per-client `limit_req` to login and
+administration routes and `limit_conn` overall, since Go rates the proxy's socket
+address and all proxied clients share one bucket. Regression tests cover loopback
+detection and the backup path check.
+
 ## Conversion progress, orphan cleanup and structured logs — 2026-12-01
 
 Active conversions expose a monotonic percentage parsed from FFmpeg's

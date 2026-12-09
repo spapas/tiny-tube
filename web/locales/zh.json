@@ -806,6 +806,9 @@
   "error.passwordRequired": {
     "other": "需要密码"
   },
+  "error.weakPassword": {
+    "other": "至少使用 12 个字符，避免常见密码或用户名"
+  },
   "error.userExists": {
     "other": "用户已存在"
   },

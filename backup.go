@@ -25,6 +25,15 @@ const backupDirPrefix = "tiny-tube-backup-"
 
 var errBackupNoSQLite = errors.New("sqlite store unavailable for backup")
 
+// withinPath reports whether path is base or nested below it.
+func withinPath(base, path string) bool {
+	rel, err := filepath.Rel(base, path)
+	if err != nil {
+		return false
+	}
+	return rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)))
+}
+
 // backupManifest describes one automatic backup for future restores.
 type backupManifest struct {
 	Version string `json:"version"`

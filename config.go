@@ -140,3 +140,16 @@ func (c config) address() string {
 	}
 	return net.JoinHostPort(c.Host, c.Port)
 }
+
+// loopbackOnly reports whether the listener cannot be reached off-host.
+func (c config) loopbackOnly() bool {
+	host, _, err := net.SplitHostPort(c.address())
+	if err != nil {
+		return false
+	}
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}

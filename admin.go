@@ -206,6 +206,10 @@ func (a *application) handleAdminCreateUser(w http.ResponseWriter, r *http.Reque
 		adminRedirectError(w, r, "/admin/users", "error.passwordRequired")
 		return
 	}
+	if err := validatePassword(username, password); err != nil {
+		adminRedirectError(w, r, "/admin/users", "error.weakPassword")
+		return
+	}
 	if _, err := a.fs.GetUser(username); err == nil {
 		adminRedirectError(w, r, "/admin/users", "error.userExists")
 		return
@@ -348,6 +352,10 @@ func (a *application) handleAdminSetPassword(w http.ResponseWriter, r *http.Requ
 	}
 	if u.AuthSource != store.AuthLocal {
 		adminRedirectError(w, r, "/admin/users", "error.ldapPassword")
+		return
+	}
+	if err := validatePassword(username, password); err != nil {
+		adminRedirectError(w, r, "/admin/users", "error.weakPassword")
 		return
 	}
 	hash, err := hashPassword(password)

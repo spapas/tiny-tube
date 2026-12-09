@@ -57,7 +57,9 @@ rehearsal instance at the live files.
 
 ### Automatic backups
 
-Set `BACKUP_DIR` to let the server back itself up while running. Every
+Set `BACKUP_DIR` to let the server back itself up while running. It must be
+outside `VIDEO_DIR`; startup rejects a nested path because each run would copy
+the previous backups. Every
 `BACKUP_INTERVAL_HOURS` hours (a minute after startup for the first run) it
 writes `BACKUP_DIR/tiny-tube-backup-<timestamp>/` with a copy of `VIDEO_DIR`,
 a transactionally consistent SQLite snapshot (`VACUUM INTO`, so no shutdown
@@ -155,6 +157,13 @@ curl --fail http://127.0.0.1:8081/readyz
 
 Set `ADMIN_PASS` before first start and keep the default loopback address
 when using the Nginx example. Set `COOKIE_SECURE=true` for HTTPS deployments.
+The unit sandboxes the process (no capabilities, private `/dev` and `/tmp`,
+read-only system paths, a system-service syscall filter). FFmpeg inherits the
+same limits. Verify the unit with `systemd-analyze verify`, then run one real
+conversion and one upload; loosen `SystemCallFilter` only if the distribution's
+FFmpeg needs more. Optional `CPUQuota`/`MemoryMax` caps are commented out. The
+empty capability set also means the service cannot bind ports below 1024; keep
+the loopback high port and terminate TLS at the proxy.
 An explicit custom database directory outside the service's state directory
 needs service-account write permission and a systemd `ReadWritePaths=`
 override. Keep custom database files outside the video directory if deploying

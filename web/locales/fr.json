@@ -806,6 +806,9 @@
   "error.passwordRequired": {
     "other": "mot de passe requis"
   },
+  "error.weakPassword": {
+    "other": "utilisez au moins 12 caractères et évitez les mots de passe courants ou le nom d'utilisateur"
+  },
   "error.userExists": {
     "other": "l'utilisateur existe déjà"
   },

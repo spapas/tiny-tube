@@ -204,10 +204,15 @@ func TestAdminManagesUsersAndKeepsOneAdmin(t *testing.T) {
 	}
 
 	// Create editor, grant nothing destructive by default.
-	if w := post("/api/admin/users/create", url.Values{"username": {"ed2"}, "password": {"secret123"}, "role": {"editor"}}); w.Code != 303 {
+	if w := post("/api/admin/users/create", url.Values{"username": {"ed2"}, "password": {"secret-pass-1234"}, "role": {"editor"}}); w.Code != 303 {
 		t.Fatalf("create: %d %s", w.Code, w.Body.String())
 	}
-	editor := loginRequest(t, h, "ed2", "secret123")
+	editor := loginRequest(t, h, "ed2", "secret-pass-1234")
+
+	// Weak passwords fail the policy and never create the account.
+	if w := post("/api/admin/users/create", url.Values{"username": {"weak1"}, "password": {"short"}, "role": {"viewer"}}); w.Code != 303 || !strings.Contains(w.Header().Get("Location"), "error.weakPassword") {
+		t.Fatalf("weak password accepted: %d %s", w.Code, w.Header().Get("Location"))
+	}
 
 	// Editor cannot touch admin APIs.
 	w, r := postForm(t, "/api/admin/users/create", url.Values{"username": {"x"}, "password": {"y"}, "role": {"viewer"}})
@@ -232,7 +237,7 @@ func TestAdminManagesUsersAndKeepsOneAdmin(t *testing.T) {
 	}
 
 	// Last-admin protection for the second admin too.
-	if w := post("/api/admin/users/create", url.Values{"username": {"admin2"}, "password": {"secret123"}, "role": {"admin"}}); w.Code != 303 {
+	if w := post("/api/admin/users/create", url.Values{"username": {"admin2"}, "password": {"secret-pass-1234"}, "role": {"admin"}}); w.Code != 303 {
 		t.Fatalf("create admin2: %d", w.Code)
 	}
 	if w := post("/api/admin/users/role", url.Values{"username": {"admin2"}, "role": {"viewer"}}); w.Code != 303 {
@@ -243,7 +248,7 @@ func TestAdminManagesUsersAndKeepsOneAdmin(t *testing.T) {
 	}
 
 	// Password reset revokes the editor session and the new password works.
-	if w := post("/api/admin/users/password", url.Values{"username": {"ed2"}, "password": {"rotated"}}); w.Code != 303 {
+	if w := post("/api/admin/users/password", url.Values{"username": {"ed2"}, "password": {"rotated-pass-1234"}}); w.Code != 303 {
 		t.Fatalf("reset: %d %s", w.Code, w.Body.String())
 	}
 	r = httptest.NewRequest("GET", "/upload", nil)
@@ -253,14 +258,14 @@ func TestAdminManagesUsersAndKeepsOneAdmin(t *testing.T) {
 	if w.Code != 303 {
 		t.Fatalf("old session survived reset: %d", w.Code)
 	}
-	loginRequest(t, h, "ed2", "rotated")
+	loginRequest(t, h, "ed2", "rotated-pass-1234")
 
 	// Deactivation blocks login.
 	if w := post("/api/admin/users/active", url.Values{"username": {"ed2"}, "active": {"0"}}); w.Code != 303 {
 		t.Fatalf("deactivate: %d", w.Code)
 	}
 	w = httptest.NewRecorder()
-	req := httptest.NewRequest("POST", "/api/login", strings.NewReader(`{"username":"ed2","password":"rotated"}`))
+	req := httptest.NewRequest("POST", "/api/login", strings.NewReader(`{"username":"ed2","password":"rotated-pass-1234"}`))
 	h.ServeHTTP(w, req)
 	if w.Code != 401 {
 		t.Fatalf("deactivated login: %d", w.Code)
@@ -310,6 +315,26 @@ func TestAdminDashboardShowsHealth(t *testing.T) {
 		h.ServeHTTP(w, r)
 		if w.Code != 200 || !strings.Contains(w.Body.String(), want) {
 			t.Fatalf("%s: %d", path, w.Code)
+		}
+	}
+}
+
+func TestPasswordPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		user, pass string
+		ok         bool
+	}{
+		{"tester", "test-password", true},
+		{"tester", "short", false},
+		{"tester", "testerpassword", false},
+		{"admin", "password123", false},
+		{"bobby", "bobby-password-1", false},
+		{"a", "alphabet-pass-1", true},
+		{"alice", strings.Repeat("x", maxPasswordBytes+1), false},
+		{"alice", "correct-horse-1", true},
+	} {
+		if err := validatePassword(tc.user, tc.pass); (err == nil) != tc.ok {
+			t.Errorf("%q/%q: err=%v ok=%v", tc.user, tc.pass, err, tc.ok)
 		}
 	}
 }

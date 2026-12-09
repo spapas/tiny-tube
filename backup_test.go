@@ -142,3 +142,21 @@ func TestBackupRequiresDir(t *testing.T) {
 		t.Fatal("backup without BACKUP_DIR should fail")
 	}
 }
+
+// A backup inside the media tree would be copied into every later backup.
+func TestBackupDirOutsideVideoDir(t *testing.T) {
+	for _, dir := range []string{"", "backups", filepath.Join("nested", "backups")} {
+		cfg := testConfig(t)
+		cfg.BackupDir = filepath.Join(cfg.VideoDir, dir)
+		if _, err := newApplication(cfg); err == nil {
+			t.Errorf("accepted BACKUP_DIR inside VIDEO_DIR: %q", dir)
+		}
+	}
+	cfg := testConfig(t)
+	cfg.BackupDir = filepath.Join(t.TempDir(), "backups")
+	a, err := newApplication(cfg)
+	if err != nil {
+		t.Fatalf("rejected external BACKUP_DIR: %v", err)
+	}
+	a.close()
+}

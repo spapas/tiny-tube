@@ -15,10 +15,32 @@ RestartSec=5s
 TimeoutStopSec=60s
 KillMode=mixed
 UMask=0027
+# Sandbox: no privileges, no network exposure beyond the loopback listener,
+# no writable system paths, no kernel/device access for FFmpeg input parsing.
 NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
 PrivateTmp=yes
+PrivateDevices=yes
 ProtectHome=yes
 ProtectSystem=strict
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# Optional resource caps; tune to the host. Left unset so conversions do not
+# fail silently on a large file.
+#CPUQuota=400%
+#MemoryMax=4G
 
 [Install]
 WantedBy=multi-user.target

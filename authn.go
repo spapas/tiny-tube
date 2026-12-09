@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"html/template"
 	"log/slog"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/crypto/bcrypt"
 	"tiny-tube/store"
@@ -42,6 +44,36 @@ func hashPassword(password string) (string, error) {
 		return "", err
 	}
 	return string(hash), nil
+}
+
+// Bcrypt rejects inputs over 72 bytes, so the upper bound is a hard limit.
+const (
+	minPasswordLength = 12
+	maxPasswordBytes  = 72
+)
+
+var commonPasswords = map[string]bool{
+	"changeme": true, "password": true, "password123": true, "letmein": true,
+	"qwerty123456": true, "welcome12345": true, "administrator": true,
+	"tiny-tube": true, "tinytube": true, "123456789012": true,
+}
+
+var errWeakPassword = errors.New("password must be at least 12 characters, must not contain the username and must not be a common password")
+
+// validatePassword enforces the local password policy for new and reset
+// passwords. Existing hashes are never re-checked, so old accounts keep working.
+func validatePassword(username, password string) error {
+	if utf8.RuneCountInString(password) < minPasswordLength || len(password) > maxPasswordBytes {
+		return errWeakPassword
+	}
+	lower := strings.ToLower(password)
+	name := strings.ToLower(username)
+	// One-letter usernames would match almost every password; only longer names
+	// are treated as guessable fragments.
+	if commonPasswords[lower] || lower == name || (len(name) >= 4 && strings.Contains(lower, name)) {
+		return errWeakPassword
+	}
+	return nil
 }
 
 func checkPassword(hash, password string) bool {
@@ -453,6 +485,9 @@ func (a *application) ensureAdmin() error {
 	}
 	if strings.TrimSpace(password) == "" || strings.TrimSpace(password) == "changeme" {
 		return errors.New("set ADMIN_PASS to a nonempty password other than changeme")
+	}
+	if err := validatePassword(username, password); err != nil {
+		return fmt.Errorf("ADMIN_PASS %w", err)
 	}
 	hash, err := hashPassword(password)
 	if err != nil {

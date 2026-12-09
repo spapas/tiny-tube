@@ -78,6 +78,17 @@ func newApplication(cfg config) (*application, error) {
 	if err = checkWritable(root); err != nil {
 		return nil, err
 	}
+	// A backup inside the media tree would copy itself on every run.
+	if cfg.BackupDir != "" {
+		backupDir, err := filepath.Abs(cfg.BackupDir)
+		if err != nil {
+			return nil, err
+		}
+		if withinPath(root, backupDir) {
+			return nil, fmt.Errorf("BACKUP_DIR must be outside VIDEO_DIR")
+		}
+		cfg.BackupDir = backupDir
+	}
 	bin, err := resolveFFmpeg(cfg.FFmpegBin)
 	if err != nil {
 		return nil, err

@@ -40,6 +40,9 @@ func main() {
 	if os.Getenv("UPLOAD_USER") != "" || os.Getenv("UPLOAD_PASS") != "" {
 		slog.Warn("UPLOAD_USER/UPLOAD_PASS are obsolete; login uses ADMIN_USER/ADMIN_PASS and managed users")
 	}
+	if !cfg.CookieSecure && !cfg.loopbackOnly() {
+		slog.Warn("COOKIE_SECURE=false on a network listener; enable it behind HTTPS or session cookies may travel in clear text")
+	}
 	a, err := newApplication(cfg)
 	if err != nil {
 		slog.Error("start application", "err", err)

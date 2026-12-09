@@ -379,8 +379,27 @@ func TestConfigRejectsUnsafeOrInvalidSettings(t *testing.T) {
 	}
 }
 
+func TestLoopbackOnly(t *testing.T) {
+	for _, tc := range []struct {
+		cfg  config
+		want bool
+	}{
+		{config{Host: "127.0.0.1", Port: "8081"}, true},
+		{config{Host: "::1", Port: "8081"}, true},
+		{config{Host: "localhost", Port: "8081"}, true},
+		{config{Addr: "[::1]:8081"}, true},
+		{config{Host: "0.0.0.0", Port: "8081"}, false},
+		{config{Host: "", Port: "8081"}, false},
+		{config{Addr: "192.168.1.5:8081"}, false},
+	} {
+		if got := tc.cfg.loopbackOnly(); got != tc.want {
+			t.Errorf("%+v: got %v want %v", tc.cfg, got, tc.want)
+		}
+	}
+}
+
 func TestFirstBootSeedsAdminAndRejectsWeakPassword(t *testing.T) {
-	for _, pass := range []string{"", " ", "changeme"} {
+	for _, pass := range []string{"", " ", "changeme", "short", "testerpassword"} {
 		cfg := testConfig(t)
 		cfg.AdminPass = pass
 		if _, err := newApplication(cfg); err == nil {

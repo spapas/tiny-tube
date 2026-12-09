@@ -101,7 +101,8 @@ cp .env.example .env
 
 Open `.env` in a text editor and set `ADMIN_PASS` to a strong password. The
 default administrator name is `admin`; change `ADMIN_USER` if you prefer.
-The password cannot be empty or `changeme`. Keep `.env` private: it may contain
+The password needs at least 12 characters, must not contain the username and
+must not be a common password. Keep `.env` private: it may contain
 credentials. Do not replace an existing `.env` when upgrading.
 
 ### 3. Start the server
@@ -208,7 +209,7 @@ expansion or inline-comment support. `.env` is ignored by Git.
 | `ADMIN_USER` | `admin` | First administrator, created on first boot when no users exist. Ignored afterwards. |
 | `ADMIN_PASS` | required on first boot | Password for the first administrator; startup rejects an unset/blank password or `changeme` when the user table is empty. |
 | `AUTH_MODE` | `local` | Login source: `local`, `ldap`, or `both`. In `both`, existing local accounts use their local password directly; other identities use LDAP. LDAP never adopts same-named local accounts, roles or keys. |
-| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS so session cookies carry the Secure flag. |
+| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS so session cookies carry the Secure flag. Startup warns when it is unset on a non-loopback listener. |
 | `LDAP_ADDR` | `ldap://localhost:389` | Directory address (`ldap://` or `ldaps://`). |
 | `LDAP_BASE_DN` | `dc=example,dc=com` | Fallback search base and direct-bind default. |
 | `LDAP_BIND_DN` | unset | Service account for subtree search; without it, users bind directly. |
@@ -222,14 +223,14 @@ expansion or inline-comment support. `.env` is ignored by Git.
 | `LDAP_ALWAYS_UPDATE` | `true` | Refresh LDAP user records from the directory on every login. |
 | `MAX_UPLOAD_BYTES` | `2147483648` | Maximum **whole multipart request**, including form fields and overhead: 2 GiB. Larger requests return HTTP 413. |
 | `VIDEO_DIR_QUOTA_BYTES` | `0` | Optional on-disk quota for `VIDEO_DIR` in bytes; `0` means unlimited. Uploads that would exceed it return HTTP 413. |
-| `BACKUP_DIR` | unset | Optional automatic hot backups to `<dir>/tiny-tube-backup-<timestamp>/` (media copy plus a consistent SQLite snapshot); unset disables them. |
+| `BACKUP_DIR` | unset | Optional automatic hot backups to `<dir>/tiny-tube-backup-<timestamp>/` (media copy plus a consistent SQLite snapshot); unset disables them. Must be outside `VIDEO_DIR`. |
 | `BACKUP_INTERVAL_HOURS` | `24` | Hours between automatic backups, 1–168. The first backup runs a minute after startup. |
 | `BACKUP_KEEP` | `7` | Newest automatic backups retained, 1–100; older runs are pruned after each backup. |
 | `METRICS_ADDR` | unset | Optional `host:port` serving Prometheus text metrics (`GET /metrics`) on a separate listener; unset disables it. |
 | `LOG_FORMAT` | `text` | Log records as `text` or one JSON object per line (`json`). |
 | `LOG_LEVEL` | `info` | Minimum level: `debug`, `info`, `warn` or `error`. |
 | `TRANSCODE_WORKERS` | `1` | Maximum concurrent FFmpeg processes, between 1 and 16. Pending jobs remain on disk. |
-| `AUTH_REQUESTS_PER_MINUTE` | `60` | Protected-route requests per source IP per minute, checked before authentication; 1–3600. Excess requests return 429 with `Retry-After`. |
+| `AUTH_REQUESTS_PER_MINUTE` | `60` | Protected-route requests per source IP per minute, checked before authentication; 1–3600. Excess requests return 429 with `Retry-After`. Behind a reverse proxy every client shares the proxy address, so also limit real clients at the edge. |
 | `UPLOAD_TIMEOUT_SECONDS` | `1800` | Total authenticated multipart read deadline; 1–86400 seconds. Stalled uploads return 408 and are cleaned up. |
 | `TRANSCODE_TIMEOUT_SECONDS` | `1800` | Total HLS/poster conversion deadline; 1–86400 seconds. Expired jobs become `failed`, preserving originals. |
 | `FFMPEG_BIN` | unset | Explicit executable path/name, preferred over `PATH`. An invalid explicit value fails startup. Otherwise FFmpeg is discovered on `PATH`. |
@@ -542,6 +543,11 @@ not a complete deployment configuration:
   Keep the proxy cap consistent if changing `MAX_UPLOAD_BYTES`. Upload request
   buffering is disabled to avoid an additional full copy at the proxy.
 - Restrict direct access to the Go port when TLS/auth routing relies on the proxy.
+- The app has no site-wide login gate: library pages, the JSON API and originals
+  are public by design unless a video is in a locked list. To keep the whole site
+  private, gate it at the edge (`allow`/`deny`, basic auth or a VPN) instead.
+- Go's login/admin limiter sees only the proxy's address, so all clients share one
+  bucket. The sample adds per-client `limit_req` on those routes and `limit_conn`.
 - The sample access log omits query strings and Referer. Use an equivalent
   format at any upstream proxy. Restrict access to diagnostic logs and rotate
   list keys if an older deployment logged full URLs.
