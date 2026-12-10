@@ -415,9 +415,11 @@
       <div><dt>{{t "admin.originals"}}</dt><dd>{{formatBytes $s.OriginalBytes}} · {{formatPercent $s.OriginalBytes $s.TotalBytes}}</dd></div>
       <div><dt>{{t "admin.subtitles"}}</dt><dd>{{formatBytes $s.SubtitlesBytes}} · {{formatPercent $s.SubtitlesBytes $s.TotalBytes}}</dd></div>
       <div><dt>{{t "admin.hlsOutput"}}</dt><dd>{{formatBytes $s.HLSBytes}} · {{formatPercent $s.HLSBytes $s.TotalBytes}}</dd></div>
+      <div><dt>{{t "admin.unusedHLS"}}</dt><dd>{{formatBytes $s.UnusedBytes}} · {{formatCount $s.UnusedFiles}}</dd></div>
       <div><dt>{{t "admin.metadata"}}</dt><dd>{{formatBytes $s.MetaBytes}} · {{formatPercent $s.MetaBytes $s.TotalBytes}}</dd></div>
       <div><dt>{{t "admin.tempFiles"}}</dt><dd>{{formatBytes $s.TempBytes}} · {{formatCount $s.TempFiles}}</dd></div>
       <div><dt>{{t "admin.otherFiles"}}</dt><dd>{{formatBytes $s.OtherBytes}}</dd></div>
+      <div><dt>{{t "admin.files"}}</dt><dd>{{formatCount $s.Files}} · {{$s.FileDetail}}</dd></div>
       {{if $.DBBytes}}<div><dt>{{t "admin.metadataDB"}}</dt><dd>{{formatBytes $.DBBytes}}</dd></div>{{end}}
       <div><dt>{{t "admin.avgSize"}}</dt><dd>{{formatBytes $s.AvgBytes}}</dd></div>
       <div><dt>{{t "admin.totalDuration"}}</dt><dd>{{formatDuration $s.TotalDuration}}</dd></div>
@@ -548,25 +550,33 @@
     <h2 id="stats-all">{{t "admin.allVideos"}}</h2>
     {{if $s.Truncated}}<p class="field-hint">{{t "admin.statsTruncated" "Count" (formatCount (len $s.Rows))}}</p>{{end}}
     <div class="table-wrap"><table>
-      <thead><tr><th>{{t "common.videos"}}</th><th>{{t "common.status"}}</th><th>{{t "video.added"}}</th><th>{{t "video.original"}}</th><th>{{t "admin.hlsOutput"}}</th><th>{{t "admin.duration"}}</th><th>{{t "admin.segments"}}</th><th>{{t "admin.renditions"}}</th><th>{{t "admin.poster"}}</th><th>{{t "admin.storyboard"}}</th><th>{{t "video.viewsLabel"}}</th><th>{{t "admin.files"}}</th></tr></thead>
+      <thead><tr><th>{{t "common.videos"}}</th><th>{{t "common.status"}}</th><th>{{t "admin.category"}}</th><th>{{t "common.list"}}</th><th>{{t "video.added"}}</th><th>{{t "video.original"}}</th><th>{{t "admin.hlsOutput"}}</th><th>{{t "admin.unusedHLS"}}</th><th>{{t "admin.subtitles"}}</th><th>{{t "admin.metadata"}}</th><th>{{t "admin.tempFiles"}}</th><th>{{t "admin.otherFiles"}}</th><th>{{t "admin.totalStorage"}}</th><th>{{t "admin.duration"}}</th><th>{{t "admin.segments"}}</th><th>{{t "admin.renditions"}}</th><th>{{t "admin.poster"}}</th><th>{{t "admin.storyboard"}}</th><th>{{t "video.viewsLabel"}}</th><th>{{t "admin.files"}}</th></tr></thead>
       <tbody>
       {{range $s.Rows}}
         <tr>
           <td><a href="/watch?id={{.ID}}">{{.Title}}</a><br><span class="field-hint"><code>{{.ID}}</code></span></td>
           <td><span class="status-badge status-{{statusClass .Status}}"><span></span>{{statusLabel .Status}}</span></td>
+          <td>{{if .Category}}{{.Category}}{{else}}{{t "video.uncategorized"}}{{end}}</td>
+          <td>{{if .AccessList}}{{if .ListName}}{{.ListName}}{{else}}{{.AccessList}}{{end}}{{else}}{{t "admin.publicVideos"}}{{end}}</td>
           <td>{{formatDate .Created}}</td>
           <td>{{if .OriginalName}}{{.OriginalName}}{{else}}—{{end}}<br><span class="field-hint">{{formatBytes .OriginalBytes}}</span></td>
           <td>{{formatBytes .HLSBytes}}</td>
+          <td>{{if .UnusedBytes}}{{formatBytes .UnusedBytes}}<br><span class="field-hint">{{formatCount .UnusedFiles}}</span>{{else}}—{{end}}</td>
+          <td>{{formatBytes .SubtitlesBytes}}</td>
+          <td>{{formatBytes .MetaBytes}}</td>
+          <td>{{formatBytes .TempBytes}}{{if .TempFiles}} <span class="field-hint">{{formatCount .TempFiles}}</span>{{end}}</td>
+          <td>{{formatBytes .OtherBytes}}</td>
+          <td>{{formatBytes .TotalBytes}}</td>
           <td>{{formatDuration .Duration}}</td>
           <td>{{formatCount .Segments}}</td>
           <td>{{if .RenditionText}}{{.RenditionText}}{{else}}—{{end}}</td>
           <td>{{if .HasPoster}}✓{{else}}—{{end}}</td>
           <td>{{if .HasStoryboard}}✓{{else}}—{{end}}</td>
           <td>{{formatCount64 .Views}}</td>
-          <td>{{formatCount .Files}}{{if .TempFiles}} <span class="field-hint">+{{formatCount .TempFiles}}</span>{{end}}</td>
+          <td>{{formatCount .Files}}{{if .FileDetail}}<br><span class="field-hint">{{.FileDetail}}</span>{{end}}</td>
         </tr>
       {{else}}
-        <tr><td colspan="12">{{t "admin.noStats"}}</td></tr>
+        <tr><td colspan="20">{{t "admin.noStats"}}</td></tr>
       {{end}}
       </tbody>
     </table></div>

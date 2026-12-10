@@ -1222,5 +1222,11 @@
   },
   "admin.subtitles": {
     "other": "字幕"
+  },
+  "admin.category": {
+    "other": "分类"
+  },
+  "admin.unusedHLS": {
+    "other": "未使用的 HLS"
   }
 }

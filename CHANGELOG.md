@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5.1
+
+### Administration
+
+- Expand the per-video table in `/admin/stats` with category, locked list,
+  original, HLS, unused HLS, subtitle, metadata, temporary and other sizes,
+  total size, and a per-kind file breakdown; the CSV export gains the same
+  columns. A stale `hls-*` directory is now reported as unused HLS instead of
+  other files.
+
+[Changes since v2.5.0](https://github.com/spapas/tiny-tube/compare/v2.5.0...v2.5.1)
+
 ## v2.5.0
 
 ### Administration

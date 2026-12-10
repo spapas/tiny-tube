@@ -69,6 +69,8 @@ func buildStatFixture(t *testing.T, a *application) {
 	writeTestFile(t, filepath.Join(dirB, "original.mkv"), strings.Repeat("m", 500))
 	writeTestFile(t, filepath.Join(dirB, "subtitles", "track-en.vtt"), strings.Repeat("w", 60))
 	writeTestFile(t, filepath.Join(dirB, ".hls-dead", "480p", "seg000.ts"), strings.Repeat("t", 300))
+	// A second hls- directory is output nothing points at any more.
+	writeTestFile(t, filepath.Join(dirB, "hls-old", "480p", "seg000.ts"), strings.Repeat("u", 400))
 
 	// Unrelated files must not land in any video total.
 	writeTestFile(t, filepath.Join(a.videoDir, "tiny-tube.db"), strings.Repeat("d", 99))
@@ -124,6 +126,15 @@ func TestScanLibraryStats(t *testing.T) {
 	if a1.TempBytes != 2 || a1.TempFiles != 1 {
 		t.Errorf("vid-a temp = %d bytes/%d files", a1.TempBytes, a1.TempFiles)
 	}
+	if a1.OriginalFiles != 1 || a1.MetaFiles != 1 || a1.PlaylistFiles != 3 || a1.SegmentFiles != 4 ||
+		a1.ImageFiles != 1 || a1.TrackFiles != 1 || a1.TempFiles != 1 {
+		t.Errorf("vid-a file counts = %+v", a1)
+	}
+	for _, want := range []string{"1 mp4", "1 meta", "3 m3u8", "4 ts", "1 img", "1 vtt", "1 tmp"} {
+		if !strings.Contains(a1.FileDetail, want) {
+			t.Errorf("vid-a file detail %q missing %q", a1.FileDetail, want)
+		}
+	}
 
 	b := byID["vid-b"]
 	if b.OriginalBytes != 500 || b.HLSBytes != 0 {
@@ -134,6 +145,12 @@ func TestScanLibraryStats(t *testing.T) {
 	}
 	if b.TempBytes != 300 || b.TempFiles != 1 {
 		t.Errorf("vid-b temp = %d bytes/%d files", b.TempBytes, b.TempFiles)
+	}
+	if b.UnusedBytes != 400 || b.UnusedFiles != 1 {
+		t.Errorf("vid-b unused = %d bytes/%d files", b.UnusedBytes, b.UnusedFiles)
+	}
+	if stats.UnusedBytes != 400 || stats.UnusedFiles != 1 {
+		t.Errorf("unused totals = %d/%d", stats.UnusedBytes, stats.UnusedFiles)
 	}
 
 	if stats.TotalBytes != a1.TotalBytes+b.TotalBytes {
@@ -220,7 +237,7 @@ func TestAdminStatsPageRenders(t *testing.T) {
 		t.Fatalf("stats page = %d: %s", w.Code, w.Body.String())
 	}
 	body := w.Body.String()
-	for _, want := range []string{"Alpha", "Beta", "Download CSV", "Team", "480p, 720p"} {
+	for _, want := range []string{"Alpha", "Beta", "Download CSV", "Team", "480p, 720p", "Unused HLS", "Category"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("stats page missing %q", want)
 		}

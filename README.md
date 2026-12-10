@@ -388,7 +388,8 @@ naturally, so Lesson 2 comes before Lesson 10. The library and API accept
 
 `/admin/stats` breaks the library down by size, status, container, category,
 locked list and upload month, and lists renditions, duration, segment counts,
-posters, storyboards, views and the largest or most viewed videos. Sizes are
+posters, storyboards, views and the largest or most viewed videos. A stale
+`hls-*` directory is reported as unused HLS, not as other files. Sizes are
 measured from one walk of `VIDEO_DIR`; duration and segments come from the
 published playlists, so no per-request FFmpeg probe runs. `/admin/stats.csv`
 downloads the same per-video figures.

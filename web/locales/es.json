@@ -1224,5 +1224,11 @@
   },
   "admin.subtitles": {
     "other": "Subtítulos"
+  },
+  "admin.category": {
+    "other": "Categoría"
+  },
+  "admin.unusedHLS": {
+    "other": "HLS sin usar"
   }
 }

@@ -30,6 +30,7 @@ import (
 const (
 	metaFileName       = "meta.json"
 	metaTempPrefix     = ".meta-"
+	hlsPrefix          = "hls-"
 	hlsStagingPrefix   = ".hls-"
 	masterPlaylistName = "master.m3u8"
 	renditionPlaylist  = "index.m3u8"
@@ -60,6 +61,7 @@ const (
 	kindImage
 	kindTrack
 	kindSubtitles
+	kindUnusedHLS
 	kindTemp
 )
 
@@ -70,21 +72,34 @@ type videoStat struct {
 	Status         string
 	Created        string
 	AccessList     string
+	ListName       string
 	Views          int64
 	OriginalName   string
 	OriginalBytes  int64
 	HLSBytes       int64
+	UnusedBytes    int64
 	SubtitlesBytes int64
 	MetaBytes      int64
 	TempBytes      int64
 	OtherBytes     int64
 	TotalBytes     int64
 	Files          int
+	OriginalFiles  int
+	MetaFiles      int
+	HLSFiles       int
+	PlaylistFiles  int
+	SegmentFiles   int
+	ImageFiles     int
+	TrackFiles     int
+	SubtitleFiles  int
+	UnusedFiles    int
 	TempFiles      int
+	OtherFiles     int
 	Segments       int
 	Duration       float64
 	Renditions     []string
 	RenditionText  string
+	FileDetail     string
 	HasPoster      bool
 	HasStoryboard  bool
 
@@ -106,11 +121,23 @@ type libraryStats struct {
 	TotalBytes     int64
 	OriginalBytes  int64
 	HLSBytes       int64
+	UnusedBytes    int64
 	SubtitlesBytes int64
 	MetaBytes      int64
 	TempBytes      int64
 	OtherBytes     int64
+	Files          int
+	OriginalFiles  int
+	MetaFiles      int
+	HLSFiles       int
+	PlaylistFiles  int
+	SegmentFiles   int
+	ImageFiles     int
+	TrackFiles     int
+	SubtitleFiles  int
+	UnusedFiles    int
 	TempFiles      int
+	OtherFiles     int
 	TotalDuration  float64
 	AvgDuration    float64
 	AvgBytes       int64
@@ -119,6 +146,7 @@ type libraryStats struct {
 	NeverViewed    int
 	Converted      int
 	WithoutHLS     int
+	FileDetail     string
 	ByStatus       []statBucket
 	ByContainer    []statBucket
 	ByCategory     []statBucket
@@ -152,18 +180,38 @@ func (v *videoStat) addFile(parts []string, size int64) {
 	switch classifyVideoFile(parts, v.publishedDir) {
 	case kindOriginal:
 		v.OriginalBytes += size
+		v.OriginalFiles++
 	case kindMeta:
 		v.MetaBytes += size
+		v.MetaFiles++
 	case kindSubtitles:
 		v.SubtitlesBytes += size
+		v.SubtitleFiles++
+	case kindUnusedHLS:
+		v.UnusedBytes += size
+		v.UnusedFiles++
 	case kindTemp:
 		v.TempBytes += size
 		v.TempFiles++
-	case kindPlaylist, kindSegment, kindImage, kindTrack:
-		// Everything under the published directory is HLS output.
+	case kindPlaylist:
 		v.HLSBytes += size
+		v.HLSFiles++
+		v.PlaylistFiles++
+	case kindSegment:
+		v.HLSBytes += size
+		v.HLSFiles++
+		v.SegmentFiles++
+	case kindImage:
+		v.HLSBytes += size
+		v.HLSFiles++
+		v.ImageFiles++
+	case kindTrack:
+		v.HLSBytes += size
+		v.HLSFiles++
+		v.TrackFiles++
 	default:
 		v.OtherBytes += size
+		v.OtherFiles++
 	}
 
 	// Files sitting directly in the published directory name the extras.
@@ -204,6 +252,11 @@ func classifyVideoFile(parts []string, published string) fileKind {
 	if top == published {
 		return hlsKind(parts[len(parts)-1])
 	}
+	// A second hls-* directory is output no metadata points at: a stale
+	// conversion from before published directories were replaced.
+	if strings.HasPrefix(top, hlsPrefix) {
+		return kindUnusedHLS
+	}
 	return kindOther
 }
 
@@ -230,8 +283,8 @@ func scanLibraryStats(root string, videos []store.Meta, listNames map[string]str
 	for i, m := range videos {
 		rows[i] = videoStat{
 			ID: m.ID, Title: m.Title, Category: m.Category, Status: m.Status,
-			Created: m.Created, AccessList: m.AccessList, Views: m.Views,
-			OriginalName: m.Original, publishedDir: hlsDir(m.HLS),
+			Created: m.Created, AccessList: m.AccessList, ListName: listNames[m.AccessList],
+			Views: m.Views, OriginalName: m.Original, publishedDir: hlsDir(m.HLS),
 		}
 		index[m.ID] = &rows[i]
 	}
@@ -269,10 +322,30 @@ func scanLibraryStats(root string, videos []store.Meta, listNames map[string]str
 	for i := range rows {
 		dir := filepath.Join(root, rows[i].ID)
 		rows[i].readHLS(dir, videos[i].HLS)
-		rows[i].TotalBytes = rows[i].OriginalBytes + rows[i].HLSBytes + rows[i].SubtitlesBytes +
-			rows[i].MetaBytes + rows[i].TempBytes + rows[i].OtherBytes
+		rows[i].TotalBytes = rows[i].OriginalBytes + rows[i].HLSBytes + rows[i].UnusedBytes +
+			rows[i].SubtitlesBytes + rows[i].MetaBytes + rows[i].TempBytes + rows[i].OtherBytes
+		rows[i].FileDetail = rows[i].fileDetail()
 	}
 	return aggregateLibrary(rows, listNames), nil
+}
+
+// fileDetail summarizes the file counts by kind for the table. Tokens are
+// extensions or short technical labels, so they need no translation.
+func (v *videoStat) fileDetail() string {
+	label := strings.TrimPrefix(filepath.Ext(v.OriginalName), ".")
+	return describeFiles(label, v.OriginalFiles, v.MetaFiles, v.PlaylistFiles, v.SegmentFiles,
+		v.ImageFiles, v.TrackFiles, v.SubtitleFiles, v.UnusedFiles, v.TempFiles, v.OtherFiles)
+}
+
+func describeFiles(originalLabel string, counts ...int) string {
+	labels := []string{originalLabel, "meta", "m3u8", "ts", "img", "vtt", "sub", "old", "tmp", "other"}
+	var parts []string
+	for i, count := range counts {
+		if count > 0 && labels[i] != "" {
+			parts = append(parts, strconv.Itoa(count)+" "+labels[i])
+		}
+	}
+	return strings.Join(parts, " · ")
 }
 
 // hlsDir names the top-level directory that holds the published output.
@@ -383,11 +456,23 @@ func aggregateLibrary(rows []videoStat, listNames map[string]string) libraryStat
 		out.TotalBytes += v.TotalBytes
 		out.OriginalBytes += v.OriginalBytes
 		out.HLSBytes += v.HLSBytes
+		out.UnusedBytes += v.UnusedBytes
 		out.SubtitlesBytes += v.SubtitlesBytes
 		out.MetaBytes += v.MetaBytes
 		out.TempBytes += v.TempBytes
 		out.OtherBytes += v.OtherBytes
+		out.Files += v.Files
+		out.OriginalFiles += v.OriginalFiles
+		out.MetaFiles += v.MetaFiles
+		out.HLSFiles += v.HLSFiles
+		out.PlaylistFiles += v.PlaylistFiles
+		out.SegmentFiles += v.SegmentFiles
+		out.ImageFiles += v.ImageFiles
+		out.TrackFiles += v.TrackFiles
+		out.SubtitleFiles += v.SubtitleFiles
+		out.UnusedFiles += v.UnusedFiles
 		out.TempFiles += v.TempFiles
+		out.OtherFiles += v.OtherFiles
 		out.TotalDuration += v.Duration
 		out.TotalViews += v.Views
 		if v.Views == 0 {
@@ -417,6 +502,9 @@ func aggregateLibrary(rows []videoStat, listNames map[string]string) libraryStat
 		out.AvgDuration = out.TotalDuration / float64(len(rows))
 		out.AvgViews = out.TotalViews / int64(len(rows))
 	}
+	out.FileDetail = describeFiles("orig", out.OriginalFiles, out.MetaFiles, out.PlaylistFiles,
+		out.SegmentFiles, out.ImageFiles, out.TrackFiles, out.SubtitleFiles,
+		out.UnusedFiles, out.TempFiles, out.OtherFiles)
 	out.ByStatus = make([]statBucket, 0, len(statuses))
 	for _, status := range statsStatuses {
 		out.ByStatus = append(out.ByStatus, *statuses[status])
@@ -603,6 +691,11 @@ func (a *application) handleAdminStatsCSV(w http.ResponseWriter, r *http.Request
 		a.serverError(w, "scan statistics", err)
 		return
 	}
+	names, err := a.accessListNames()
+	if err != nil {
+		a.serverError(w, "list access lists", err)
+		return
+	}
 	name := "tiny-tube-videos-" + time.Now().UTC().Format("20060102") + ".csv"
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
@@ -611,22 +704,29 @@ func (a *application) handleAdminStatsCSV(w http.ResponseWriter, r *http.Request
 
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{
-		"id", "title", "category", "status", "created", "access_list", "original",
-		"original_bytes", "hls_bytes", "subtitles_bytes", "meta_bytes", "temp_bytes",
-		"other_bytes", "total_bytes", "files", "segments", "duration_seconds",
-		"renditions", "poster", "storyboard", "views",
+		"id", "title", "category", "status", "created", "access_list", "access_list_name",
+		"original", "original_bytes", "hls_bytes", "unused_bytes", "subtitles_bytes",
+		"meta_bytes", "temp_bytes", "other_bytes", "total_bytes", "files",
+		"original_files", "hls_files", "playlist_files", "segment_files", "image_files",
+		"track_files", "subtitle_files", "unused_files", "temp_files", "other_files",
+		"segments", "duration_seconds", "renditions", "poster", "storyboard", "views",
 	})
 	for _, v := range stats.Videos {
 		_ = cw.Write([]string{
-			v.ID, v.Title, v.Category, v.Status, v.Created, v.AccessList, v.OriginalName,
+			v.ID, v.Title, v.Category, v.Status, v.Created, v.AccessList,
+			names[v.AccessList], v.OriginalName,
 			strconv.FormatInt(v.OriginalBytes, 10), strconv.FormatInt(v.HLSBytes, 10),
-			strconv.FormatInt(v.SubtitlesBytes, 10), strconv.FormatInt(v.MetaBytes, 10),
-			strconv.FormatInt(v.TempBytes, 10), strconv.FormatInt(v.OtherBytes, 10),
-			strconv.FormatInt(v.TotalBytes, 10),
-			strconv.Itoa(v.Files), strconv.Itoa(v.Segments),
-			strconv.FormatFloat(v.Duration, 'f', 3, 64), v.RenditionText,
-			strconv.FormatBool(v.HasPoster), strconv.FormatBool(v.HasStoryboard),
-			strconv.FormatInt(v.Views, 10),
+			strconv.FormatInt(v.UnusedBytes, 10), strconv.FormatInt(v.SubtitlesBytes, 10),
+			strconv.FormatInt(v.MetaBytes, 10), strconv.FormatInt(v.TempBytes, 10),
+			strconv.FormatInt(v.OtherBytes, 10), strconv.FormatInt(v.TotalBytes, 10),
+			strconv.Itoa(v.Files), strconv.Itoa(v.OriginalFiles), strconv.Itoa(v.HLSFiles),
+			strconv.Itoa(v.PlaylistFiles), strconv.Itoa(v.SegmentFiles),
+			strconv.Itoa(v.ImageFiles), strconv.Itoa(v.TrackFiles),
+			strconv.Itoa(v.SubtitleFiles), strconv.Itoa(v.UnusedFiles),
+			strconv.Itoa(v.TempFiles), strconv.Itoa(v.OtherFiles),
+			strconv.Itoa(v.Segments), strconv.FormatFloat(v.Duration, 'f', 3, 64),
+			v.RenditionText, strconv.FormatBool(v.HasPoster),
+			strconv.FormatBool(v.HasStoryboard), strconv.FormatInt(v.Views, 10),
 		})
 	}
 	cw.Flush()
