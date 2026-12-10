@@ -409,7 +409,7 @@
   {{$s := .Stats}}
   <section class="info-card" aria-labelledby="stats-totals">
     <h2 id="stats-totals">{{t "admin.libraryTotals"}}</h2>
-    <dl>
+    <dl class="totals-grid">
       <div><dt>{{t "common.videos"}}</dt><dd>{{formatCount (len $s.Videos)}}</dd></div>
       <div><dt>{{t "admin.totalStorage"}}</dt><dd>{{formatBytes $s.TotalBytes}}</dd></div>
       <div><dt>{{t "admin.originals"}}</dt><dd>{{formatBytes $s.OriginalBytes}} · {{formatPercent $s.OriginalBytes $s.TotalBytes}}</dd></div>
@@ -547,8 +547,7 @@
   </section>
 
   <section aria-labelledby="stats-all">
-    <h2 id="stats-all">{{t "admin.allVideos"}}</h2>
-    {{if $s.Truncated}}<p class="field-hint">{{t "admin.statsTruncated" "Count" (formatCount (len $s.Rows))}}</p>{{end}}
+    <h2 id="stats-all">{{t "admin.allVideos"}} <span class="count-bubble">{{formatCount (len $s.Videos)}}</span></h2>
     <div class="table-wrap"><table>
       <thead><tr><th>{{t "common.videos"}}</th><th>{{t "common.status"}}</th><th>{{t "admin.category"}}</th><th>{{t "common.list"}}</th><th>{{t "video.added"}}</th><th>{{t "video.original"}}</th><th>{{t "admin.hlsOutput"}}</th><th>{{t "admin.unusedHLS"}}</th><th>{{t "admin.subtitles"}}</th><th>{{t "admin.metadata"}}</th><th>{{t "admin.tempFiles"}}</th><th>{{t "admin.otherFiles"}}</th><th>{{t "admin.totalStorage"}}</th><th>{{t "admin.duration"}}</th><th>{{t "admin.segments"}}</th><th>{{t "admin.renditions"}}</th><th>{{t "admin.poster"}}</th><th>{{t "admin.storyboard"}}</th><th>{{t "video.viewsLabel"}}</th><th>{{t "admin.files"}}</th></tr></thead>
       <tbody>
@@ -580,6 +579,7 @@
       {{end}}
       </tbody>
     </table></div>
+    {{template "pagination" .}}
   </section>
 </main>
 {{template "footer" .}}

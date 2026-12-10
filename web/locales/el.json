@@ -1190,9 +1190,6 @@
   "admin.allVideos": {
     "other": "Όλα τα βίντεο"
   },
-  "admin.statsTruncated": {
-    "other": "Εμφανίζονται τα {{.Count}} νεότερα βίντεο. Κατεβάστε το CSV για την πλήρη λίστα."
-  },
   "admin.statSize": {
     "other": "Μέγεθος"
   },

@@ -235,4 +235,9 @@ main.container > section.upload-card { max-width: 620px; }
 .language-options button svg { width: 16px; height: 16px; }
 .language-options button:focus-visible { outline-offset: -2px; }
 @media (max-width: 540px) { .language-switch summary { min-height: 40px; } }
+/* Library statistics: label/value pairs flow in columns instead of one tall list. */
+.info-card dl.totals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); column-gap: 20px; }
+.info-card dl.totals-grid div { border-bottom: 1px solid var(--border); }
+.info-card dl.totals-grid div:first-child { padding-top: 10px; }
+.info-card dl.totals-grid div:last-child { border-bottom: 1px solid var(--border); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }

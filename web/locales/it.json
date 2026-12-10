@@ -1189,9 +1189,6 @@
   "admin.allVideos": {
     "other": "Tutti i video"
   },
-  "admin.statsTruncated": {
-    "other": "Sono mostrati i {{.Count}} video più recenti. Scarica il CSV per l'elenco completo."
-  },
   "admin.statSize": {
     "other": "Dimensione"
   },

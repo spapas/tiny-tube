@@ -1190,9 +1190,6 @@
   "admin.allVideos": {
     "other": "All videos"
   },
-  "admin.statsTruncated": {
-    "other": "Showing the newest {{.Count}} videos. Download the CSV for the full list."
-  },
   "admin.statSize": {
     "other": "Size"
   },

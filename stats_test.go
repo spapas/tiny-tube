@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -224,6 +225,31 @@ func TestReadHLSLegacyPlaylist(t *testing.T) {
 	}
 }
 
+func TestPaginateStats(t *testing.T) {
+	stats := libraryStats{}
+	for i := 0; i < statsPageSize*2+5; i++ {
+		stats.Videos = append(stats.Videos, videoStat{ID: fmt.Sprintf("v%02d", i)})
+	}
+
+	page := paginateStats(&stats, 2)
+	if page.Page != 2 || page.Matches != len(stats.Videos) {
+		t.Errorf("page = %+v", page)
+	}
+	if len(stats.Rows) != statsPageSize || stats.Rows[0].ID != "v20" {
+		t.Errorf("page 2 rows = %d first %q", len(stats.Rows), stats.Rows[0].ID)
+	}
+
+	// Oversized pages clamp to the last page instead of returning nothing.
+	page = paginateStats(&stats, 99)
+	if page.Page != 3 || len(stats.Rows) != 5 || stats.Rows[0].ID != "v40" {
+		t.Errorf("last page = %+v rows=%d", page, len(stats.Rows))
+	}
+	page = paginateStats(&stats, 0)
+	if page.Page != 1 || len(stats.Rows) != statsPageSize {
+		t.Errorf("page 0 = %+v rows=%d", page, len(stats.Rows))
+	}
+}
+
 func TestAdminStatsPageRenders(t *testing.T) {
 	a := testApplication(t)
 	buildStatFixture(t, a)
@@ -282,6 +308,44 @@ func TestAdminStatsCSV(t *testing.T) {
 	}
 	if !strings.Contains(lines[1], "vid-a") || !strings.Contains(lines[1], "Alpha") {
 		t.Errorf("csv row = %q", lines[1])
+	}
+}
+
+func TestAdminStatsPagination(t *testing.T) {
+	a := testApplication(t)
+	total := statsPageSize*2 + 3
+	for i := 0; i < total; i++ {
+		id := fmt.Sprintf("pg%02d", i)
+		if err := a.fs.Put(store.Meta{ID: id, Title: "Page " + id, Status: "ready", Original: "original.mp4"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	r := httptest.NewRequest("GET", "/admin/stats?page=2", nil)
+	r.AddCookie(&http.Cookie{Name: languageCookieName, Value: "en"})
+	r = r.WithContext(contextWithUser(r, &store.User{Username: "tester", Role: store.RoleAdmin, Active: true}))
+	w := httptest.NewRecorder()
+	a.handleAdminStats(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("stats page = %d", w.Code)
+	}
+	body := w.Body.String()
+	start := strings.Index(body, `id="stats-all"`)
+	end := strings.Index(body[start:], "</section>")
+	if start < 0 || end < 0 {
+		t.Fatal("all-videos section missing")
+	}
+	section := body[start : start+end]
+	if got := strings.Count(section, `href="/watch?id=pg`); got != statsPageSize {
+		t.Errorf("page 2 rows = %d, want %d", got, statsPageSize)
+	}
+	if strings.Contains(section, "Page pg00") {
+		t.Error("the last video belongs to page 3, not page 2")
+	}
+	for _, link := range []string{`href="/admin/stats?page=1"`, `href="/admin/stats?page=3"`} {
+		if !strings.Contains(body, link) {
+			t.Errorf("pagination link %q missing", link)
+		}
 	}
 }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.5.2
+
+### Administration
+
+- Paginate the per-video table in `/admin/stats` at 20 rows per page; the CSV
+  export still contains every video.
+- Lay out the library totals as a multi-column grid instead of one tall list.
+
+[Changes since v2.5.1](https://github.com/spapas/tiny-tube/compare/v2.5.1...v2.5.2)
+
 ## v2.5.1
 
 ### Administration

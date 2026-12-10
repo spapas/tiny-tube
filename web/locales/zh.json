@@ -1187,9 +1187,6 @@
   "admin.allVideos": {
     "other": "所有视频"
   },
-  "admin.statsTruncated": {
-    "other": "显示最新的 {{.Count}} 个视频。下载 CSV 获取完整列表。"
-  },
   "admin.statSize": {
     "other": "大小"
   },

@@ -40,10 +40,10 @@ const (
 	// versions that predate the published subdirectory.
 	legacyRoot = "."
 
-	statsMaxRows      = 500
 	statsTopRows      = 10
 	statsMonthRows    = 12
 	statsCategoryRows = 20
+	statsPageSize     = 20
 
 	bytesPerMiB = 1 << 20
 	bytesPerGiB = 1 << 30
@@ -117,7 +117,6 @@ type statBucket struct {
 type libraryStats struct {
 	Videos         []videoStat
 	Rows           []videoStat
-	Truncated      bool
 	TotalBytes     int64
 	OriginalBytes  int64
 	HLSBytes       int64
@@ -533,13 +532,27 @@ func aggregateLibrary(rows []videoStat, listNames map[string]string) libraryStat
 	}
 	out.TopViewed = topRows(viewed, func(a, b videoStat) bool { return a.Views > b.Views })
 	out.Largest = topRows(rows, func(a, b videoStat) bool { return a.TotalBytes > b.TotalBytes })
-	if len(rows) > statsMaxRows {
-		out.Rows = rows[:statsMaxRows]
-		out.Truncated = true
-	} else {
-		out.Rows = rows
-	}
 	return out
+}
+
+// paginateStats slices the per-video table for the requested page. The full
+// list stays in Videos for the CSV export.
+func paginateStats(stats *libraryStats, page int) store.VideoPage {
+	total := len(stats.Videos)
+	pages := (total + statsPageSize - 1) / statsPageSize
+	if pages < 1 {
+		pages = 1
+	}
+	if page < 1 {
+		page = 1
+	}
+	if page > pages {
+		page = pages
+	}
+	from := min((page-1)*statsPageSize, total)
+	to := min(from+statsPageSize, total)
+	stats.Rows = stats.Videos[from:to]
+	return store.VideoPage{Page: page, PageSize: statsPageSize, Matches: total}
 }
 
 func addBucket(buckets map[string]*statBucket, label string, size int64) {
@@ -668,6 +681,13 @@ func (a *application) handleAdminStats(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		a.serverError(w, "scan statistics", err)
 		return
+	}
+	page := 1
+	if value, err := strconv.Atoi(r.URL.Query().Get("page")); err == nil && value > 0 {
+		page = value
+	}
+	for key, value := range paginationData(r, paginateStats(&stats, page)) {
+		data[key] = value
 	}
 	data["Stats"] = stats
 	data["QuotaBytes"] = a.cfg.QuotaBytes
