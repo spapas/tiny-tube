@@ -1108,5 +1108,122 @@
   },
   "notice.orphanDeleted": {
     "other": "Ο ορφανός κατάλογος διαγράφηκε."
+  },
+  "admin.statistics": {
+    "other": "Στατιστικά"
+  },
+  "admin.statisticsDescription": {
+    "other": "Χώρος, μετατροπές και προβολές για όλη τη βιβλιοθήκη."
+  },
+  "admin.downloadCSV": {
+    "other": "Λήψη CSV"
+  },
+  "admin.libraryTotals": {
+    "other": "Σύνολα βιβλιοθήκης"
+  },
+  "admin.totalStorage": {
+    "other": "Συνολικό μέγεθος"
+  },
+  "admin.originals": {
+    "other": "Πρωτότυπα"
+  },
+  "admin.hlsOutput": {
+    "other": "Έξοδος HLS"
+  },
+  "admin.tempFiles": {
+    "other": "Προσωρινά αρχεία"
+  },
+  "admin.otherFiles": {
+    "other": "Άλλα αρχεία"
+  },
+  "admin.avgSize": {
+    "other": "Μέσο μέγεθος"
+  },
+  "admin.totalDuration": {
+    "other": "Συνολική διάρκεια"
+  },
+  "admin.avgDuration": {
+    "other": "Μέση διάρκεια"
+  },
+  "admin.totalViews": {
+    "other": "Συνολικές προβολές"
+  },
+  "admin.avgViews": {
+    "other": "Μέσες προβολές"
+  },
+  "admin.neverViewed": {
+    "other": "Χωρίς προβολές"
+  },
+  "admin.converted": {
+    "other": "Με HLS"
+  },
+  "admin.sizeByStatus": {
+    "other": "Βίντεο ανά κατάσταση"
+  },
+  "admin.sizeByContainer": {
+    "other": "Πρωτότυπα ανά τύπο αρχείου"
+  },
+  "admin.sizeByCategory": {
+    "other": "Βίντεο ανά κατηγορία"
+  },
+  "admin.sizeByList": {
+    "other": "Βίντεο ανά κλειδωμένη λίστα"
+  },
+  "admin.sizeBySize": {
+    "other": "Βίντεο ανά μέγεθος"
+  },
+  "admin.uploadsByMonth": {
+    "other": "Μεταφορτώσεις ανά μήνα"
+  },
+  "admin.renditions": {
+    "other": "Εκδόσεις HLS"
+  },
+  "admin.noRendition": {
+    "other": "Χωρίς HLS"
+  },
+  "admin.topViewed": {
+    "other": "Περισσότερες προβολές"
+  },
+  "admin.largestVideos": {
+    "other": "Μεγαλύτερα βίντεο"
+  },
+  "admin.allVideos": {
+    "other": "Όλα τα βίντεο"
+  },
+  "admin.statsTruncated": {
+    "other": "Εμφανίζονται τα {{.Count}} νεότερα βίντεο. Κατεβάστε το CSV για την πλήρη λίστα."
+  },
+  "admin.statSize": {
+    "other": "Μέγεθος"
+  },
+  "admin.statShare": {
+    "other": "Ποσοστό"
+  },
+  "admin.duration": {
+    "other": "Διάρκεια"
+  },
+  "admin.segments": {
+    "other": "Τμήματα"
+  },
+  "admin.files": {
+    "other": "Αρχεία"
+  },
+  "admin.poster": {
+    "other": "Αφίσα"
+  },
+  "admin.storyboard": {
+    "other": "Πλακίδια προεπισκόπησης"
+  },
+  "admin.publicVideos": {
+    "other": "Δημόσια"
+  },
+  "admin.noStats": {
+    "other": "Δεν υπάρχουν δεδομένα."
+  },
+  "admin.metadataDB": {
+    "other": "Βάση μεταδεδομένων"
+  },
+  "admin.subtitles": {
+    "other": "Υπότιτλοι"
   }
 }

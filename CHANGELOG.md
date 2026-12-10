@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5.0
+
+### Administration
+
+- Add `/admin/stats`: library sizes and file breakdown, status, container,
+  category, locked-list, size and monthly distributions, HLS renditions,
+  duration, segment counts, poster/storyboard coverage, views, the largest
+  and most-viewed videos, and a CSV export. Duration and segments come from
+  the published playlists, so no FFmpeg probe runs per page view.
+
+[Changes since v2.4.2](https://github.com/spapas/tiny-tube/compare/v2.4.2...v2.5.0)
+
 ## v2.4.2
 
 - Fix the CI Docker validation step, which failed on a missing `.env`

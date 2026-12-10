@@ -1108,5 +1108,122 @@
   },
   "notice.orphanDeleted": {
     "other": "Orphan directory deleted."
+  },
+  "admin.statistics": {
+    "other": "Statistics"
+  },
+  "admin.statisticsDescription": {
+    "other": "Storage, conversions and viewing figures for the library."
+  },
+  "admin.downloadCSV": {
+    "other": "Download CSV"
+  },
+  "admin.libraryTotals": {
+    "other": "Library totals"
+  },
+  "admin.totalStorage": {
+    "other": "Total size"
+  },
+  "admin.originals": {
+    "other": "Originals"
+  },
+  "admin.hlsOutput": {
+    "other": "HLS output"
+  },
+  "admin.tempFiles": {
+    "other": "Temporary files"
+  },
+  "admin.otherFiles": {
+    "other": "Other files"
+  },
+  "admin.avgSize": {
+    "other": "Average size"
+  },
+  "admin.totalDuration": {
+    "other": "Total duration"
+  },
+  "admin.avgDuration": {
+    "other": "Average duration"
+  },
+  "admin.totalViews": {
+    "other": "Total views"
+  },
+  "admin.avgViews": {
+    "other": "Average views"
+  },
+  "admin.neverViewed": {
+    "other": "Never viewed"
+  },
+  "admin.converted": {
+    "other": "With HLS"
+  },
+  "admin.sizeByStatus": {
+    "other": "Videos by status"
+  },
+  "admin.sizeByContainer": {
+    "other": "Originals by container"
+  },
+  "admin.sizeByCategory": {
+    "other": "Videos by category"
+  },
+  "admin.sizeByList": {
+    "other": "Videos by locked list"
+  },
+  "admin.sizeBySize": {
+    "other": "Videos by size"
+  },
+  "admin.uploadsByMonth": {
+    "other": "Uploads by month"
+  },
+  "admin.renditions": {
+    "other": "HLS renditions"
+  },
+  "admin.noRendition": {
+    "other": "Without HLS"
+  },
+  "admin.topViewed": {
+    "other": "Most viewed"
+  },
+  "admin.largestVideos": {
+    "other": "Largest videos"
+  },
+  "admin.allVideos": {
+    "other": "All videos"
+  },
+  "admin.statsTruncated": {
+    "other": "Showing the newest {{.Count}} videos. Download the CSV for the full list."
+  },
+  "admin.statSize": {
+    "other": "Size"
+  },
+  "admin.statShare": {
+    "other": "Share"
+  },
+  "admin.duration": {
+    "other": "Duration"
+  },
+  "admin.segments": {
+    "other": "Segments"
+  },
+  "admin.files": {
+    "other": "Files"
+  },
+  "admin.poster": {
+    "other": "Poster"
+  },
+  "admin.storyboard": {
+    "other": "Storyboard"
+  },
+  "admin.publicVideos": {
+    "other": "Public"
+  },
+  "admin.noStats": {
+    "other": "No data yet."
+  },
+  "admin.metadataDB": {
+    "other": "Metadata database"
+  },
+  "admin.subtitles": {
+    "other": "Subtitles"
   }
 }

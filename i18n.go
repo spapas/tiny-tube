@@ -339,9 +339,17 @@ func (set *translationSet) templateFuncs(code string) template.FuncMap {
 			}
 			return t("status." + status)
 		},
-		"formatCount": func(n int) string { return printer.Sprintf("%d", n) },
-		"videoCount":  func(n int) string { return t("count.videos", "Count", n) },
-		"viewCount":   func(n int64) string { return t("count.views", "Count", n) },
+		"formatCount":   func(n int) string { return printer.Sprintf("%d", n) },
+		"formatCount64": func(n int64) string { return printer.Sprintf("%d", n) },
+		"formatPercent": func(part, total int64) string {
+			if total <= 0 {
+				return "—"
+			}
+			value := printer.Sprintf("%v", number.Decimal(float64(part)/float64(total)*100, number.MaxFractionDigits(1)))
+			return value + "%"
+		},
+		"videoCount": func(n int) string { return t("count.videos", "Count", n) },
+		"viewCount":  func(n int64) string { return t("count.views", "Count", n) },
 	}
 }
 

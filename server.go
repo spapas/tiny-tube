@@ -226,6 +226,8 @@ func (a *application) routes() http.Handler {
 	mux.Handle("GET /admin/keys", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminKeys)))))
 	mux.Handle("GET /admin/audit", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminAudit)))))
 	mux.Handle("GET /admin/conversions", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminConversions)))))
+	mux.Handle("GET /admin/stats", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminStats)))))
+	mux.Handle("GET /admin/stats.csv", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminStatsCSV)))))
 	mux.Handle("GET /admin/orphans", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminOrphans)))))
 	mux.Handle("POST /api/admin/orphans/delete", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminOrphansDelete)))))
 	mux.Handle("POST /api/admin/users/create", a.limited(a.withUser(a.requireAdmin(http.HandlerFunc(a.handleAdminCreateUser)))))

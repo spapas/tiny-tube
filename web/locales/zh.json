@@ -1105,5 +1105,122 @@
   },
   "notice.orphanDeleted": {
     "other": "已删除孤立目录。"
+  },
+  "admin.statistics": {
+    "other": "统计"
+  },
+  "admin.statisticsDescription": {
+    "other": "媒体库的存储、转换和观看数据。"
+  },
+  "admin.downloadCSV": {
+    "other": "下载 CSV"
+  },
+  "admin.libraryTotals": {
+    "other": "媒体库总计"
+  },
+  "admin.totalStorage": {
+    "other": "总大小"
+  },
+  "admin.originals": {
+    "other": "原始文件"
+  },
+  "admin.hlsOutput": {
+    "other": "HLS 输出"
+  },
+  "admin.tempFiles": {
+    "other": "临时文件"
+  },
+  "admin.otherFiles": {
+    "other": "其他文件"
+  },
+  "admin.avgSize": {
+    "other": "平均大小"
+  },
+  "admin.totalDuration": {
+    "other": "总时长"
+  },
+  "admin.avgDuration": {
+    "other": "平均时长"
+  },
+  "admin.totalViews": {
+    "other": "总观看次数"
+  },
+  "admin.avgViews": {
+    "other": "平均观看次数"
+  },
+  "admin.neverViewed": {
+    "other": "从未观看"
+  },
+  "admin.converted": {
+    "other": "已转换 HLS"
+  },
+  "admin.sizeByStatus": {
+    "other": "按状态统计视频"
+  },
+  "admin.sizeByContainer": {
+    "other": "按容器类型统计原始文件"
+  },
+  "admin.sizeByCategory": {
+    "other": "按分类统计视频"
+  },
+  "admin.sizeByList": {
+    "other": "按锁定列表统计视频"
+  },
+  "admin.sizeBySize": {
+    "other": "按大小统计视频"
+  },
+  "admin.uploadsByMonth": {
+    "other": "每月上传"
+  },
+  "admin.renditions": {
+    "other": "HLS 清晰度"
+  },
+  "admin.noRendition": {
+    "other": "无 HLS"
+  },
+  "admin.topViewed": {
+    "other": "观看最多"
+  },
+  "admin.largestVideos": {
+    "other": "最大的视频"
+  },
+  "admin.allVideos": {
+    "other": "所有视频"
+  },
+  "admin.statsTruncated": {
+    "other": "显示最新的 {{.Count}} 个视频。下载 CSV 获取完整列表。"
+  },
+  "admin.statSize": {
+    "other": "大小"
+  },
+  "admin.statShare": {
+    "other": "占比"
+  },
+  "admin.duration": {
+    "other": "时长"
+  },
+  "admin.segments": {
+    "other": "分段"
+  },
+  "admin.files": {
+    "other": "文件"
+  },
+  "admin.poster": {
+    "other": "封面"
+  },
+  "admin.storyboard": {
+    "other": "故事板"
+  },
+  "admin.publicVideos": {
+    "other": "公开"
+  },
+  "admin.noStats": {
+    "other": "暂无数据。"
+  },
+  "admin.metadataDB": {
+    "other": "元数据数据库"
+  },
+  "admin.subtitles": {
+    "other": "字幕"
   }
 }

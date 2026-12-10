@@ -1107,5 +1107,122 @@
   },
   "notice.orphanDeleted": {
     "other": "Verwaistes Verzeichnis gelöscht."
+  },
+  "admin.statistics": {
+    "other": "Statistik"
+  },
+  "admin.statisticsDescription": {
+    "other": "Speicher, Konvertierungen und Aufrufe der Bibliothek."
+  },
+  "admin.downloadCSV": {
+    "other": "CSV herunterladen"
+  },
+  "admin.libraryTotals": {
+    "other": "Bibliothekssummen"
+  },
+  "admin.totalStorage": {
+    "other": "Gesamtgröße"
+  },
+  "admin.originals": {
+    "other": "Originale"
+  },
+  "admin.hlsOutput": {
+    "other": "HLS-Ausgabe"
+  },
+  "admin.tempFiles": {
+    "other": "Temporäre Dateien"
+  },
+  "admin.otherFiles": {
+    "other": "Andere Dateien"
+  },
+  "admin.avgSize": {
+    "other": "Durchschnittsgröße"
+  },
+  "admin.totalDuration": {
+    "other": "Gesamtdauer"
+  },
+  "admin.avgDuration": {
+    "other": "Durchschnittsdauer"
+  },
+  "admin.totalViews": {
+    "other": "Aufrufe gesamt"
+  },
+  "admin.avgViews": {
+    "other": "Aufrufe im Durchschnitt"
+  },
+  "admin.neverViewed": {
+    "other": "Nie aufgerufen"
+  },
+  "admin.converted": {
+    "other": "Mit HLS"
+  },
+  "admin.sizeByStatus": {
+    "other": "Videos nach Status"
+  },
+  "admin.sizeByContainer": {
+    "other": "Originale nach Container"
+  },
+  "admin.sizeByCategory": {
+    "other": "Videos nach Kategorie"
+  },
+  "admin.sizeByList": {
+    "other": "Videos nach gesperrter Liste"
+  },
+  "admin.sizeBySize": {
+    "other": "Videos nach Größe"
+  },
+  "admin.uploadsByMonth": {
+    "other": "Uploads pro Monat"
+  },
+  "admin.renditions": {
+    "other": "HLS-Varianten"
+  },
+  "admin.noRendition": {
+    "other": "Ohne HLS"
+  },
+  "admin.topViewed": {
+    "other": "Meistgesehen"
+  },
+  "admin.largestVideos": {
+    "other": "Größte Videos"
+  },
+  "admin.allVideos": {
+    "other": "Alle Videos"
+  },
+  "admin.statsTruncated": {
+    "other": "Die {{.Count}} neuesten Videos werden angezeigt. Laden Sie die CSV-Datei für die vollständige Liste herunter."
+  },
+  "admin.statSize": {
+    "other": "Größe"
+  },
+  "admin.statShare": {
+    "other": "Anteil"
+  },
+  "admin.duration": {
+    "other": "Dauer"
+  },
+  "admin.segments": {
+    "other": "Segmente"
+  },
+  "admin.files": {
+    "other": "Dateien"
+  },
+  "admin.poster": {
+    "other": "Poster"
+  },
+  "admin.storyboard": {
+    "other": "Storyboard"
+  },
+  "admin.publicVideos": {
+    "other": "Öffentlich"
+  },
+  "admin.noStats": {
+    "other": "Noch keine Daten."
+  },
+  "admin.metadataDB": {
+    "other": "Metadatenbank"
+  },
+  "admin.subtitles": {
+    "other": "Untertitel"
   }
 }

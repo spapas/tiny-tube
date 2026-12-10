@@ -386,6 +386,13 @@ naturally, so Lesson 2 comes before Lesson 10. The library and API accept
    configured SQLite directory; `/admin/conversions` shows active conversions
    with a live percentage.
 
+`/admin/stats` breaks the library down by size, status, container, category,
+locked list and upload month, and lists renditions, duration, segment counts,
+posters, storyboards, views and the largest or most viewed videos. Sizes are
+measured from one walk of `VIDEO_DIR`; duration and segments come from the
+published playlists, so no per-request FFmpeg probe runs. `/admin/stats.csv`
+downloads the same per-video figures.
+
 ## HTTP API
 
 `GET /api/videos` is paginated: use `page` (starting at 1) and `page_size`

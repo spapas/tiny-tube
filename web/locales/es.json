@@ -1107,5 +1107,122 @@
   },
   "notice.orphanDeleted": {
     "other": "Directorio huérfano eliminado."
+  },
+  "admin.statistics": {
+    "other": "Estadísticas"
+  },
+  "admin.statisticsDescription": {
+    "other": "Almacenamiento, conversiones y reproducciones de la biblioteca."
+  },
+  "admin.downloadCSV": {
+    "other": "Descargar CSV"
+  },
+  "admin.libraryTotals": {
+    "other": "Totales de la biblioteca"
+  },
+  "admin.totalStorage": {
+    "other": "Tamaño total"
+  },
+  "admin.originals": {
+    "other": "Originales"
+  },
+  "admin.hlsOutput": {
+    "other": "Salida HLS"
+  },
+  "admin.tempFiles": {
+    "other": "Archivos temporales"
+  },
+  "admin.otherFiles": {
+    "other": "Otros archivos"
+  },
+  "admin.avgSize": {
+    "other": "Tamaño medio"
+  },
+  "admin.totalDuration": {
+    "other": "Duración total"
+  },
+  "admin.avgDuration": {
+    "other": "Duración media"
+  },
+  "admin.totalViews": {
+    "other": "Reproducciones totales"
+  },
+  "admin.avgViews": {
+    "other": "Reproducciones medias"
+  },
+  "admin.neverViewed": {
+    "other": "Nunca reproducidos"
+  },
+  "admin.converted": {
+    "other": "Con HLS"
+  },
+  "admin.sizeByStatus": {
+    "other": "Vídeos por estado"
+  },
+  "admin.sizeByContainer": {
+    "other": "Originales por contenedor"
+  },
+  "admin.sizeByCategory": {
+    "other": "Vídeos por categoría"
+  },
+  "admin.sizeByList": {
+    "other": "Vídeos por lista bloqueada"
+  },
+  "admin.sizeBySize": {
+    "other": "Vídeos por tamaño"
+  },
+  "admin.uploadsByMonth": {
+    "other": "Subidas por mes"
+  },
+  "admin.renditions": {
+    "other": "Versiones HLS"
+  },
+  "admin.noRendition": {
+    "other": "Sin HLS"
+  },
+  "admin.topViewed": {
+    "other": "Más reproducidos"
+  },
+  "admin.largestVideos": {
+    "other": "Vídeos más grandes"
+  },
+  "admin.allVideos": {
+    "other": "Todos los vídeos"
+  },
+  "admin.statsTruncated": {
+    "other": "Se muestran los {{.Count}} vídeos más recientes. Descargue el CSV para la lista completa."
+  },
+  "admin.statSize": {
+    "other": "Tamaño"
+  },
+  "admin.statShare": {
+    "other": "Porcentaje"
+  },
+  "admin.duration": {
+    "other": "Duración"
+  },
+  "admin.segments": {
+    "other": "Segmentos"
+  },
+  "admin.files": {
+    "other": "Archivos"
+  },
+  "admin.poster": {
+    "other": "Póster"
+  },
+  "admin.storyboard": {
+    "other": "Storyboard"
+  },
+  "admin.publicVideos": {
+    "other": "Público"
+  },
+  "admin.noStats": {
+    "other": "Aún no hay datos."
+  },
+  "admin.metadataDB": {
+    "other": "Base de datos de metadatos"
+  },
+  "admin.subtitles": {
+    "other": "Subtítulos"
   }
 }

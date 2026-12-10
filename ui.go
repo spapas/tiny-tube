@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"math"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -33,6 +34,13 @@ var pageTemplates = template.Must(template.New("pages").Funcs(template.FuncMap{
 	},
 	"statusClass":      statusClass,
 	"descriptionLines": descriptionLines,
+	"formatDuration": func(seconds float64) string {
+		if seconds <= 0 {
+			return "—"
+		}
+		total := int64(math.Round(seconds))
+		return fmt.Sprintf("%d:%02d:%02d", total/3600, (total/60)%60, total%60)
+	},
 	"filterURL": func(q, category string) string {
 		values := url.Values{}
 		if q != "" {
@@ -93,6 +101,7 @@ var (
 	adminListsTmpl        = pageTemplates.Lookup("admin-lists")
 	adminAuditTmpl        = pageTemplates.Lookup("admin-audit")
 	adminConversionsTmpl  = pageTemplates.Lookup("admin-conversions")
+	adminStatsTmpl        = pageTemplates.Lookup("admin-stats")
 	adminOrphansTmpl      = pageTemplates.Lookup("admin-orphans")
 	adminPlaylistsTmpl    = pageTemplates.Lookup("admin-playlists")
 	adminPlaylistEditTmpl = pageTemplates.Lookup("admin-playlist-edit")
