@@ -5,6 +5,11 @@ The Nginx sample omits query strings and Referer from its access log, and Go
 sends `Referrer-Policy: strict-origin`. Rotate locked-list keys if a previous
 deployment recorded their full URLs. Protect proxy diagnostic logs separately.
 
+The December follow-up sets Go 1.27.5 and rejects builds older than Go 1.26.12
+or Go 1.27.5. This covers the December security patches, including the four
+standard-library issues found by `govulncheck` on Go 1.27.4 (GO-2026-7037,
+GO-2026-7038, GO-2026-7039 and GO-2026-7052).
+
 The November follow-up also sets Go 1.27.4 and rejects builds older than
 Go 1.26.11 or 1.27.4. This covers the [November 10 security
 patches](https://go.dev/doc/devel/release#go1.27.4), including the

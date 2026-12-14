@@ -579,8 +579,8 @@ Docker is an alternative, not a replacement.
 
 ### Run and build from source
 
-In a source checkout, install patched Go 1.26.11 or 1.27.4+. `go.mod` selects
-Go 1.27.4. Copy `.env.example` to `.env` and set the first administrator password
+In a source checkout, install patched Go 1.26.12 or 1.27.5+. `go.mod` selects
+Go 1.27.5. Copy `.env.example` to `.env` and set the first administrator password
 as described in [Installation](#2-configure-the-first-administrator). Then run
 `go run .` from the repository directory, or build an executable:
 

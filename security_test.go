@@ -355,12 +355,12 @@ func TestSlowUploadIsTerminatedAndCleaned(t *testing.T) {
 }
 
 func TestStartupRejectsUnpatchedGoBuilds(t *testing.T) {
-	for _, version := range []string{"go1.26.0", "go1.26.10", "go1.27.1", "go1.27.3", "devel", "unknown"} {
+	for _, version := range []string{"go1.26.0", "go1.26.11", "go1.27.4", "devel", "unknown"} {
 		if err := requirePatchedGo(version); err == nil {
 			t.Error("accepted unpatched or unverified build", version)
 		}
 	}
-	for _, version := range []string{"go1.26.11", "go1.27.4", "go1.28.0"} {
+	for _, version := range []string{"go1.26.12", "go1.27.5", "go1.28.0"} {
 		if err := requirePatchedGo(version); err != nil {
 			t.Error("rejected patched build", version, err)
 		}

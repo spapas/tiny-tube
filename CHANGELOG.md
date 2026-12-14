@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5.3
+
+### Security
+
+- Build with Go 1.27.5, which fixes the standard-library vulnerabilities
+  GO-2026-7037, GO-2026-7038, GO-2026-7039 and GO-2026-7052,
+  and require Go 1.26.12 or 1.27.5+ at startup.
+- Update `golang.org/x/crypto`, `golang.org/x/sys`, `golang.org/x/text`
+  and `modernc.org/sqlite` dependencies.
+
+[Changes since v2.5.2](https://github.com/spapas/tiny-tube/compare/v2.5.2...v2.5.3)
+
 ## v2.5.2
 
 ### Administration
