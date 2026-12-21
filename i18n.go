@@ -96,7 +96,7 @@ func loadTranslations(files fs.FS) (*translationSet, error) {
 		set.catalogs[code] = messages
 	}
 	if len(set.catalogs[defaultLanguage]) == 0 {
-		return nil, fmt.Errorf("English source catalog is required")
+		return nil, fmt.Errorf("english source catalog is required")
 	}
 	codes := []string{defaultLanguage}
 	for code := range set.catalogs {

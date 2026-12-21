@@ -450,9 +450,7 @@ func waitStatus(t *testing.T, a *application, id, status string) store.Meta {
 		if m.Status == status {
 			return m
 		}
-		select {
-		case <-time.After(10 * time.Millisecond):
-		}
+		time.Sleep(10 * time.Millisecond)
 	}
 	m, _ := a.fs.Get(id)
 	t.Fatalf("timed out waiting for %s: %+v", status, m)

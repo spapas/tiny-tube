@@ -22,7 +22,7 @@ import (
 	"tiny-tube/store"
 )
 
-const cliUsage = `Usage: cli <command> [flags]
+const cliUsage = `usage: cli <command> [flags]
 
 Users (same storage as the server: VIDEO_DIR/STORE/DB_PATH from .env or env):
   users list                                    # list username, role, active, source

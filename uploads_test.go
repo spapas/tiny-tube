@@ -64,7 +64,6 @@ func TestChunkedUploadValidation(t *testing.T) {
 	if w := uploadJSON(t, h, "POST", "/api/uploads", payload, admin, "application/json"); w.Code != http.StatusRequestEntityTooLarge {
 		t.Fatalf("empty size: %d", w.Code)
 	}
-	payload, _ = json.Marshal(map[string]any{"filename": "x.mp4", "size": 1})
 	if w := uploadJSON(t, h, "GET", "/api/uploads/nope", nil, admin, ""); w.Code != http.StatusNotFound {
 		t.Fatalf("unknown status: %d", w.Code)
 	}

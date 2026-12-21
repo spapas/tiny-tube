@@ -374,7 +374,7 @@ naturally, so Lesson 2 comes before Lesson 10. The library and API accept
 4. Reload the watch page after conversion to use HLS. Safari can use native HLS;
    other supported browsers use hls.js, with original-file fallback when HLS
    support is unavailable or HLS playback fails. The page uses the vendored
-   hls.js 1.6.19 (`web/static/hls.min.js`, Apache-2.0, see `hls.js.LICENSE.txt`);
+   hls.js 1.7.5 (`web/static/hls.min.js`, Apache-2.0, see `hls.js.LICENSE.txt`);
    no external browser access is required.
 5. Conversion failures become `failed`, with a visible message and the original
    retained. Pending/interrupted jobs resume on startup if FFmpeg is available;

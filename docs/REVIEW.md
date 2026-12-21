@@ -1,5 +1,23 @@
 # Project review and fixes — 2026-10-14
 
+## Dependency refresh and lint cleanup — 2026-12-21
+
+Go 1.27.5 remains the current toolchain. Updated `golang.org/x/crypto` to
+v0.62.0 and the indirect `modernc.org/libc` (v1.83.3) and
+`github.com/ncruces/go-strftime` (v1.2.2) modules; `govulncheck` v1.9.0 reports
+no vulnerabilities and `go mod verify` passes. The vendored hls.js player moves
+from 1.6.19 to 1.7.5, with bytes verified identical on jsDelivr and unpkg; 1.7
+requires no runtime changes for the existing player integration.
+
+Staticcheck findings were addressed: lowercase error strings (CLI usage and
+i18n catalog loading), a plain `time.Sleep` in a test polling loop, and a dead
+assignment in upload validation tests. Three test files were formatted with
+`gofmt`.
+
+Verification on Windows/amd64 with Go 1.27.5: `go test ./...` (including real
+FFmpeg), `go test -race ./...`, `go vet ./...`, `go build ./...`, the 12-test
+Node UI suite and `staticcheck` pass.
+
 ## Password policy and service sandbox — 2026-12-09
 
 Local passwords now need at least 12 characters, must not contain the username
@@ -291,7 +309,7 @@ claim. The README documents the current behavior and compatibility changes.
 - HLS publishes 480p/720p/1080p renditions behind a variant master playlist with
   measured bandwidths, so players switch quality automatically. Reload the
   watch page after a queued/processing conversion completes.
-- hls.js 1.6.19 is vendored (`web/static/hls.min.js`, Apache-2.0) and served
+- hls.js 1.7.5 is vendored (`web/static/hls.min.js`, Apache-2.0) and served
   from `/assets`; offline deployments work without external browser access.
   The vendored bytes were verified identical on jsDelivr and unpkg.
 - Editors can retry failed jobs manually. Pending jobs resume at startup.
@@ -310,8 +328,8 @@ claim. The README documents the current behavior and compatibility changes.
 - The Nginx example requires actual certificate files and deployment-specific paths.
   Nginx validation, Linux runtime execution, and load testing have not been performed
   here. Capacity remains unmeasured. Browser checks used the local preview server.
-- The race detector was not run: the local Go environment has CGO disabled and no
-  C compiler was found on `PATH`. Concurrency regression tests do run.
+- The race detector was unavailable for earlier snapshots (no C compiler locally);
+  it now passes locally on Windows/amd64 with Go 1.27.5 and GCC 15.2.
 
 ## Primary references
 

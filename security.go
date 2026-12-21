@@ -12,7 +12,7 @@ import (
 // hls.js is vendored under web/static and served from /assets so playback
 // works without external browser access. Keep the query pinned to the
 // vendored release for cache busting on upgrades.
-const hlsScriptURL = "/assets/hls.min.js?v=1.6.19"
+const hlsScriptURL = "/assets/hls.min.js?v=1.7.5"
 
 func requirePatchedGo(buildVersion string) error {
 	if version.IsValid(buildVersion) && (version.Compare(buildVersion, "go1.27.5") >= 0 ||

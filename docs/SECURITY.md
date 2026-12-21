@@ -147,13 +147,15 @@ Stored malicious HTML and SQL strings are tested as data with both stores.
 - Run one process per storage directory. Abrupt termination can leave orphan files;
   no general orphan recovery is included. Filesystem/database failures during
   deletion can leave an incomplete deletion and require operator attention.
-- The pinned hls.js 1.6.19 file is vendored under `web/static` and served from
+- The pinned hls.js 1.7.5 file is vendored under `web/static` and served from
   `/assets`; playback needs no external host and CSP allows only `'self'` scripts.
   The vendored bytes were verified identical on two independent CDNs (jsDelivr,
-  unpkg) and self-identify as 1.6.19. Native HLS and original-file fallback
+  unpkg, SHA-256 `99a4302fc2142d36c221ab34a88a0804efe1f4670b4420da8e2a712f4f77d85a`)
+  and self-identify as 1.7.5. Native HLS and original-file fallback
   remain available.
-- The race detector needs an unavailable C compiler in this Windows environment.
-  Focused concurrency tests do run; this is not a race-detector pass.
+- The race detector passes locally on Windows/amd64 with Go 1.27.5 and GCC 15.2
+  (`go test -race ./...`, 2026-12-21). Hosted Linux race detection remains part
+  of CI.
 
 ## Primary references
 

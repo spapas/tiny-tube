@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5.4
+
+### Dependencies
+
+- Update `golang.org/x/crypto` to v0.62.0 and the indirect
+  `modernc.org/libc` (v1.83.3) and `github.com/ncruces/go-strftime` (v1.2.2)
+  dependencies.
+- Update the vendored hls.js player from 1.6.19 to 1.7.5.
+
+### Maintenance
+
+- Lowercase error strings in the CLI and i18n catalog loader, remove a dead
+  test assignment and format three test files.
+
 ## v2.5.3
 
 ### Security
