@@ -3,10 +3,10 @@
 The binary, systemd and Nginx paths stay supported. This is an
 alternative for anyone preferring containers.
 
-The image builds the single Go binary (`CGO_ENABLED=0`) on
-`golang:1.27.5-bookworm` and runs it on `debian:bookworm-slim` with
-FFmpeg installed, so HLS conversion and posters work without extra
-setup. Metadata stays in SQLite under `VIDEO_DIR`; video files stay on
+The image builds the single Go binary (`CGO_ENABLED=0`) on the
+digest-pinned `golang:1.27.5-bookworm` and runs it on the digest-pinned
+`debian:bookworm-slim` with FFmpeg installed, so HLS conversion and
+posters work without extra setup. Metadata stays in SQLite under `VIDEO_DIR`; video files stay on
 disk. Run one container per video directory.
 
 ## Published image

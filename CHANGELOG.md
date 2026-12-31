@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Update `modernc.org/libc` to v1.83.6 and `github.com/ncruces/go-strftime`
+  to v1.3.0.
+- Run CI on Node.js 26 and update `actions/setup-node` to v7.2.0.
+- Update the pinned `govulncheck` to v1.11.0 and `staticcheck` to v0.8.2.
+- Pin the Docker base images by digest.
+
+### Maintenance
+
+- Add CI staticcheck and Dependabot for Go modules, GitHub Actions and Docker.
+
 ## v2.5.4
 
 ### Dependencies

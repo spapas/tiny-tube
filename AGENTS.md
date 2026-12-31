@@ -153,5 +153,5 @@ Keep changes scoped to the user's request, and distinguish fixes actually made
 from issues only documented in the review.
 
 For security work, also read `docs/SECURITY.md`, verify module checksums and run
-`go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...` with database access.
+`go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...` with database access.
 Do not describe an unavailable vulnerability scan as a clean result.

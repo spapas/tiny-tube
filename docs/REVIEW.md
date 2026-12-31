@@ -1,5 +1,20 @@
 # Project review and fixes — 2026-10-14
 
+## Update check and tooling — 2026-12-31
+
+Go 1.27.5 and hls.js 1.7.5 remain current. `modernc.org/sqlite` v1.64.0 is
+the latest tagged release. Updated `modernc.org/libc` to v1.83.6 and
+`github.com/ncruces/go-strftime` to v1.3.0; the other modules reported by
+`go list -m -u` are transitive dependencies not listed in `go.mod` and
+stay untouched.
+
+CI now runs pinned `staticcheck` v0.8.2 and `govulncheck` v1.11.0, uses
+Node.js 26 with `actions/setup-node` v7.2.0, and Dependabot checks Go
+modules, GitHub Actions and Docker weekly. The Dockerfile pins both Debian
+base images by digest. `go mod verify`, `go vet`, `go build`, `go test ./...`,
+the Node UI suite, `staticcheck` and `govulncheck` pass locally. The Docker
+daemon was unavailable, so the digest-pinned image build was not run here.
+
 ## Dependency refresh and lint cleanup — 2026-12-21
 
 Go 1.27.5 remains the current toolchain. Updated `golang.org/x/crypto` to

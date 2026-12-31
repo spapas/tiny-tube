@@ -27,9 +27,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-go
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26'
       - name: Check formatting of changed Go files
         env:
           FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -43,6 +43,10 @@ jobs:
           go mod tidy -diff
       - name: Go vet
         run: go vet ./...
+      - name: Install pinned staticcheck
+        run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+      - name: Staticcheck
+        run: staticcheck ./...
       - name: UI behavior and JavaScript syntax
         run: |
           node --test tests/ui.test.cjs
@@ -152,7 +156,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-go
       - name: Install pinned govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
       - name: Scan Linux code against the vulnerability database
         run: govulncheck ./...
       - name: Scan Windows code against the vulnerability database

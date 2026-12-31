@@ -120,7 +120,7 @@ Stored malicious HTML and SQL strings are tested as data with both stores.
   with database access before approving a production release:
 
   ```sh
-  go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+  go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
   ```
 
 ## Deployment requirements and remaining limits
